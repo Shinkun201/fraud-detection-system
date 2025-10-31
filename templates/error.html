@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Lỗi</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+    <div class="container py-5">
+        <div class="card shadow p-4 text-center">
+            <h2 class="text-danger mb-4">
+                <i class="fas fa-exclamation-triangle"></i> Đã xảy ra lỗi
+            </h2>
+            <div class="alert alert-danger">
+                <h4>{{ error }}</h4>
+            </div>
+            <div class="mt-4">
+                <a href="/" class="btn btn-primary">
+                    <i class="fas fa-home"></i> Quay lại trang chủ
+                </a>
+            </div>
+        </div>
+    </div>
+    <script>
+// Mobile detection and optimizations
+function isMobileDevice() {
+    return window.innerWidth <= 768;
+}
+
+// Handle responsive images
+function optimizeImagesForMobile() {
+    if (isMobileDevice()) {
+        const images = document.querySelectorAll('img');
+        images.forEach(img => {
+            if (img.src.includes('.png')) {
+                // Add mobile-specific styling
+                img.style.maxWidth = '100%';
+                img.style.height = 'auto';
+            }
+        });
+    }
+}
+
+// Fix form inputs on mobile
+function optimizeFormsForMobile() {
+    if (isMobileDevice()) {
+        const inputs = document.querySelectorAll('input, select, textarea');
+        inputs.forEach(input => {
+            input.style.fontSize = '16px'; // Prevent zoom on iOS
+        });
+    }
+}
+
+// Initialize on load
+document.addEventListener('DOMContentLoaded', function() {
+    optimizeImagesForMobile();
+    optimizeFormsForMobile();
+    
+    // Handle window resize
+    window.addEventListener('resize', function() {
+        optimizeImagesForMobile();
+        optimizeFormsForMobile();
+    });
+    
+    // Mobile menu auto-close
+    const navLinks = document.querySelectorAll('.nav-link');
+    const navbarCollapse = document.querySelector('.navbar-collapse');
+    
+    navLinks.forEach(link => {
+        link.addEventListener('click', () => {
+            if (window.innerWidth < 992) {
+                const bsCollapse = bootstrap.Collapse.getInstance(navbarCollapse);
+                if (bsCollapse) {
+                    bsCollapse.hide();
+                }
+            }
+        });
+    });
+});
+
+// Touch device optimizations
+if ('ontouchstart' in window) {
+    document.body.classList.add('touch-device');
+    
+    // Add touch feedback to buttons
+    const buttons = document.querySelectorAll('.btn, .nav-link, .card');
+    buttons.forEach(btn => {
+        btn.style.cursor = 'pointer';
+        btn.addEventListener('touchstart', function() {
+            this.style.transform = 'scale(0.98)';
+        });
+        btn.addEventListener('touchend', function() {
+            this.style.transform = '';
+        });
+    });
+}
+</script>
+</body>
+</html>

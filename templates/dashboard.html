@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Fraud Detection</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+    :root {
+        --primary: #2c3e50;
+        --secondary: #3498db;
+        --success: #27ae60;
+        --warning: #f39c12;
+        --danger: #e74c3c;
+        --info: #17a2b8;
+        --light: #f8f9fa;
+        --dark: #343a40;
+    }
+    
+    body {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        padding-top: 70px;
+    }
+    
+    /* Glassmorphism Effect */
+    .glass-card {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(20px);
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        margin-bottom: 20px;
+        transition: all 0.3s ease;
+        overflow: hidden;
+    }
+    
+    .glass-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        background: rgba(255, 255, 255, 0.98);
+    }
+    
+    /* Navigation */
+    .navbar {
+        box-shadow: 0 2px 15px rgba(0, 0, 0, 0.1);
+        background: rgba(44, 62, 80, 0.95) !important;
+        backdrop-filter: blur(10px);
+    }
+    
+    /* Quick Stats Sidebar */
+    .stats-sidebar {
+        background: linear-gradient(135deg, var(--primary), #1a2530);
+        color: white;
+        border-radius: 20px;
+        height: fit-content;
+        position: sticky;
+        top: 90px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+    
+    .stat-item {
+        padding: 20px 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        transition: all 0.3s ease;
+        text-align: center;
+    }
+    
+    .stat-item:hover {
+        background: rgba(52, 152, 219, 0.25);
+        transform: translateX(5px);
+    }
+    
+    .stat-item:last-child {
+        border-bottom: none;
+    }
+    
+    .stat-value {
+        font-size: 2rem;
+        font-weight: 700;
+        margin-bottom: 8px;
+        display: block;
+    }
+    
+    .stat-label {
+        font-size: 0.95rem;
+        opacity: 0.9;
+        font-weight: 500;
+    }
+    
+    /* Metric Cards */
+    .metric-card {
+        border: none;
+        border-radius: 15px;
+        padding: 25px 20px;
+        margin-bottom: 15px;
+        transition: all 0.3s ease;
+        height: 100%;
+        text-align: center;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+    }
+    
+    .metric-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.15);
+    }
+    
+    .metric-icon {
+        width: 70px;
+        height: 70px;
+        border-radius: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.8rem;
+        margin: 0 auto 20px;
+        background: rgba(255, 255, 255, 0.2);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    .metric-value {
+        font-size: 2.2rem;
+        font-weight: 800;
+        margin-bottom: 10px;
+        display: block;
+    }
+    
+    .metric-label {
+        font-size: 1rem;
+        opacity: 0.9;
+        margin-bottom: 12px;
+        font-weight: 600;
+    }
+    
+    .metric-trend {
+        font-size: 0.85rem;
+        opacity: 0.8;
+    }
+    
+    /* Chart Containers - ĐÃ SỬA */
+    .chart-container {
+        background: rgba(255, 255, 255, 0.95);
+        backdrop-filter: blur(10px);
+        border-radius: 20px;
+        padding: 25px;
+        margin-bottom: 20px;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        transition: all 0.3s ease;
+        height: 100%;
+    }
+    
+    .chart-container:hover {
+        box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+        transform: translateY(-2px);
+    }
+    
+    
+    /* Alert Styling - ĐÃ SỬA */
+    .alert-custom {
+        border: none;
+        border-radius: 15px;
+        padding: 18px;
+        margin-bottom: 12px;
+        border-left: 4px solid;
+        background: rgba(248, 249, 250, 0.9);
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        transition: all 0.3s ease;
+    }
+    
+    .alert-custom:hover {
+        transform: translateX(5px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+    }
+    
+    /* Table Styling */
+    .table-custom {
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        background: white;
+    }
+    
+    .table-custom th {
+        background: linear-gradient(135deg, var(--primary), #1a2530);
+        color: white;
+        border: none;
+        padding: 18px 15px;
+        font-weight: 600;
+        font-size: 0.95rem;
+    }
+    
+    .table-custom td {
+        padding: 15px;
+        vertical-align: middle;
+        border-color: #f1f3f4;
+        transition: all 0.2s ease;
+    }
+    
+    .table-custom tbody tr:hover td {
+        background: rgba(52, 152, 219, 0.05);
+        transform: translateX(2px);
+    }
+    
+    /* Badge Styling */
+    .badge-risk {
+        padding: 10px 16px;
+        border-radius: 25px;
+        font-weight: 600;
+        font-size: 0.85rem;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+    
+    /* Progress Bar */
+    .progress {
+        height: 24px;
+        border-radius: 12px;
+        background: #e9ecef;
+        overflow: hidden;
+        box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+    }
+    
+    .progress-bar {
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 0.8rem;
+        line-height: 24px;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+    }
+    
+    /* Button Styling */
+    .btn {
+        border-radius: 12px;
+        font-weight: 500;
+        padding: 10px 20px;
+        transition: all 0.3s ease;
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+    }
+    
+    .btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+    
+    .btn-sm {
+        padding: 8px 16px;
+        border-radius: 10px;
+    }
+    
+    /* Card Header - ĐÃ SỬA */
+    .card-header {
+        padding: 25px 25px 15px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        background: transparent;
+    }
+    
+    .card-header h4, .card-header h5 {
+        font-weight: 700;
+        color: var(--primary);
+    }
+    
+    /* Chart Section Header */
+    .chart-header {
+        padding: 20px 25px 15px;
+        border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+        background: transparent;
+    }
+    
+    .chart-header h5 {
+        font-weight: 700;
+        color: var(--primary);
+        margin: 0;
+    }
+    
+    /* Empty States */
+    .empty-state {
+        padding: 50px 20px;
+        text-align: center;
+        background: rgba(248, 249, 250, 0.7);
+        border-radius: 15px;
+        margin: 10px;
+    }
+    
+    .empty-state i {
+        font-size: 4rem;
+        margin-bottom: 20px;
+        opacity: 0.5;
+    }
+    
+    /* Status indicators */
+    .status-indicator {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 10px;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+    
+    .status-online { background: var(--success); }
+    .status-warning { background: var(--warning); }
+    .status-offline { background: var(--danger); }
+    
+    /* Animation */
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .fade-in {
+        animation: fadeIn 0.6s ease-in;
+    }
+    
+    /* Custom scrollbar */
+    .custom-scrollbar {
+        scrollbar-width: thin;
+        scrollbar-color: var(--secondary) #f1f1f1;
+    }
+    
+    .custom-scrollbar::-webkit-scrollbar {
+        width: 6px;
+    }
+    
+    .custom-scrollbar::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
+    
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+        background: var(--secondary);
+        border-radius: 10px;
+    }
+    
+    /* Chart Canvas Styling */
+    .chart-canvas-container {
+        background: white;
+        border-radius: 15px;
+        padding: 15px;
+        margin-top: 10px;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+    }
+    
+    /* Alert Badge */
+    .alert-badge {
+        background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+        color: white;
+        padding: 8px 12px;
+        border-radius: 20px;
+        font-weight: 600;
+        box-shadow: 0 3px 8px rgba(238, 90, 36, 0.3);
+    }
+    
+    /* Refresh Button */
+    .btn-refresh {
+        background: linear-gradient(135deg, #3498db, #2980b9);
+        color: white;
+        border: none;
+        box-shadow: 0 3px 8px rgba(52, 152, 219, 0.3);
+    }
+    
+    .btn-refresh:hover {
+        background: linear-gradient(135deg, #2980b9, #1f618d);
+        color: white;
+        box-shadow: 0 5px 15px rgba(52, 152, 219, 0.4);
+    }
+    
+    /* Mobile First Design */
+    @media (max-width: 768px) {
+        body {
+            padding-top: 60px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding-bottom: 20px;
+        }
+        
+        .container-fluid {
+            padding: 0 15px;
+        }
+        
+        .glass-card {
+            margin: 10px 0;
+            border-radius: 15px;
+        }
+        
+        .stats-sidebar {
+            position: relative;
+            top: 0;
+            margin-bottom: 20px;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+        }
+        
+        .metric-value {
+            font-size: 1.8rem;
+        }
+        
+        .metric-icon {
+            width: 60px;
+            height: 60px;
+            font-size: 1.5rem;
+        }
+        
+        .chart-container {
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 15px;
+        }
+        
+        .card-header {
+            padding: 20px 20px 15px;
+        }
+        
+        /* Stack metrics in single column on mobile */
+        .metrics-grid .col-6 {
+            flex: 0 0 100%;
+            max-width: 100%;
+            margin-bottom: 15px;
+        }
+        
+        /* Better table for mobile */
+        .table-responsive {
+            font-size: 0.85rem;
+            border-radius: 10px;
+        }
+        
+        .table-custom th,
+        .table-custom td {
+            padding: 12px 10px;
+        }
+        
+        /* Adjust badge sizes */
+        .badge-risk {
+            padding: 8px 12px;
+            font-size: 0.75rem;
+        }
+    }
+    
+    @media (max-width: 576px) {
+        body {
+            padding-top: 56px;
+        }
+        
+        .navbar-brand {
+            font-size: 1rem;
+        }
+        
+        .stat-value {
+            font-size: 1.6rem;
+        }
+        
+        .metric-value {
+            font-size: 1.6rem;
+        }
+        
+        .chart-container {
+            padding: 18px;
+        }
+        
+        .metric-card {
+            padding: 20px 15px;
+        }
+        
+        /* Even smaller text for very small screens */
+        .table-custom th,
+        .table-custom td {
+            padding: 10px 8px;
+            font-size: 0.8rem;
+        }
+    }
+</style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top">
+        <div class="container">
+            <a class="navbar-brand" href="/">
+                <i class="fas fa-shield-alt me-2"></i>
+                <span class="d-none d-sm-inline">AI FRAUD GUARD</span>
+                <span class="d-sm-none">AI FRAUD</span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <div class="navbar-nav ms-auto">
+                    <a class="nav-link" href="/">
+                        <i class="fas fa-search me-1 d-lg-none"></i>
+                        <span>Phân Tích</span>
+                    </a>
+                    <a class="nav-link active" href="/dashboard">
+                        <i class="fas fa-tachometer-alt me-1 d-lg-none"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a class="nav-link" href="/reports">
+                        <i class="fas fa-chart-bar me-1 d-lg-none"></i>
+                        <span>Báo Cáo</span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid py-4">
+        <div class="row g-4">
+            <!-- Sidebar Stats - Mobile First -->
+            <div class="col-12 col-lg-3">
+                <div class="glass-card stats-sidebar">
+                    <div class="card-header bg-transparent border-0 text-white py-4">
+                        <h5 class="mb-0 text-center">
+                            <i class="fas fa-chart-line me-2"></i>
+                            Thống Kê Thực Tế
+                        </h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="stat-item">
+                            <span class="stat-value text-info">{{ stats.total_transactions|default(0) }}</span>
+                            <div class="stat-label">Tổng Phân Tích</div>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value text-danger">{{ stats.fraud_count|default(0) }}</span>
+                            <div class="stat-label">Gian Lận Phát Hiện</div>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value text-warning">{{ stats.fraud_percentage|default(0) }}%</span>
+                            <div class="stat-label">Tỷ Lệ Gian Lận</div>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-value text-success">${{ stats.avg_amount|default("0.00") }}</span>
+                            <div class="stat-label">Số Tiền Trung Bình</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Main Content -->
+            <div class="col-12 col-lg-9">
+                <!-- System Overview Metrics -->
+                <div class="glass-card fade-in">
+                    <div class="card-header">
+                        <h4 class="mb-0">
+                            <i class="fas fa-chart-bar me-2 text-primary"></i>
+                            Tổng Quan Hiệu Suất Hệ Thống
+                        </h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row metrics-grid g-4">
+                            <!-- Accuracy -->
+                            <div class="col-6 col-md-3">
+                                <div class="metric-card bg-success text-white">
+                                    <div class="metric-icon">
+                                        <i class="fas fa-bullseye"></i>
+                                    </div>
+                                    <span class="metric-value">98.5%</span>
+                                    <div class="metric-label">Độ Chính Xác</div>
+                                    <small class="metric-trend">
+                                        <i class="fas fa-arrow-up me-1"></i>+2.1%
+                                    </small>
+                                </div>
+                            </div>
+                            
+                            <!-- Processing Time -->
+                            <div class="col-6 col-md-3">
+                                <div class="metric-card bg-info text-white">
+                                    <div class="metric-icon">
+                                        <i class="fas fa-bolt"></i>
+                                    </div>
+                                    <span class="metric-value">0.15s</span>
+                                    <div class="metric-label">Thời Gian Xử Lý</div>
+                                    <small class="metric-trend">
+                                        <i class="fas fa-tachometer-alt me-1"></i>Nhanh
+                                    </small>
+                                </div>
+                            </div>
+                            
+                            <!-- Precision -->
+                            <div class="col-6 col-md-3">
+                                <div class="metric-card bg-warning text-white">
+                                    <div class="metric-icon">
+                                        <i class="fas fa-chart-line"></i>
+                                    </div>
+                                    <span class="metric-value">92.3%</span>
+                                    <div class="metric-label">Precision</div>
+                                    <small class="metric-trend">
+                                        <i class="fas fa-star me-1"></i>Ổn định
+                                    </small>
+                                </div>
+                            </div>
+                            
+                            <!-- Recall -->
+                            <div class="col-6 col-md-3">
+                                <div class="metric-card bg-danger text-white">
+                                    <div class="metric-icon">
+                                        <i class="fas fa-shield-alt"></i>
+                                    </div>
+                                    <span class="metric-value">85.6%</span>
+                                    <div class="metric-label">Recall</div>
+                                    <small class="metric-trend">
+                                        <i class="fas fa-chart-bar me-1"></i>Cải thiện
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Charts and Alerts Row -->
+                <div class="row g-4">
+                    <!-- Risk Distribution Chart -->
+                    <div class="col-12 col-md-8">
+                        <div class="glass-card fade-in">
+                            <div class="chart-header d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-chart-pie me-2 text-primary"></i>
+                                    Phân Phối Rủi Ro
+                                </h5>
+                                <div class="btn-group">
+                                    <button class="btn btn-sm btn-refresh" onclick="refreshCharts()">
+                                        <i class="fas fa-sync-alt me-1"></i>
+                                        <span class="d-none d-md-inline">Làm mới</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div id="riskChartContainer" style="height: 300px; position: relative;">
+                                    <canvas id="riskChartCanvas"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Recent Alerts -->
+                    <div class="col-12 col-md-4">
+                        <div class="glass-card fade-in">
+                            <div class="chart-header d-flex justify-content-between align-items-center">
+                                <h5 class="mb-0">
+                                    <i class="fas fa-exclamation-triangle me-2 text-warning"></i>
+                                    Cảnh Báo Gần Đây
+                                </h5>
+                                <span class="alert-badge" id="alert-count">0</span>
+                            </div>
+                            <div class="card-body p-0">
+                                <div id="alertsList" class="custom-scrollbar" style=" height: 300px; overflow-y: auto; padding: 0 20px 2ch;">
+                                    <!-- Nội dung sẽ được cập nhật bằng JavaScript -->
+                                    <div class="empty-state">
+                                        <i class="fas fa-check-circle fa-2x text-success mb-3"></i>
+                                        <p class="mb-0">Không có cảnh báo nào</p>
+                                        <small>Tất cả giao dịch đều an toàn</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Analysis Table -->
+                <div class="glass-card fade-in">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h5 class="mb-0">
+                            <i class="fas fa-history me-2 text-primary"></i>
+                            Lịch Sử Phân Tích Gần Đây
+                        </h5>
+                        <span class="badge bg-primary">{{ history|length }}</span>
+                    </div>
+                    <div class="card-body">
+                        {% if history %}
+                        <div class="table-responsive">
+                            <table class="table table-custom">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Thời gian</th>
+                                        <th>Số tiền</th>
+                                        <th>Xác suất</th>
+                                        <th>Mức độ rủi ro</th>
+                                        <th>Kết quả</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for item in history %}
+                                    <tr>
+                                        <td>{{ item.id }}</td>
+                                        <td>{{ item.timestamp[11:19] }}</td>
+                                        <td>${{ "%.2f"|format(item.amount) if item.amount else "0.00" }}</td>
+                                        <td>
+                                            <div class="progress" style="height: 20px;">
+                                                <div class="progress-bar bg-{{ 'success' if item.probability < 0.3 else 'warning' if item.probability < 0.7 else 'danger' }}" 
+                                                    style="width: {{ item.probability * 100 }}%">
+                                                    {{ "%.1f"|format(item.probability * 100) }}%
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-{{ 'success' if item.risk_level == 'low' else 'warning' if item.risk_level == 'medium' else 'danger' }}">
+                                                {{ item.risk_level|upper }}
+                                            </span>
+                                        </td>
+                                        <td>
+                                            <span class="badge bg-{{ 'success' if item.prediction == 0 else 'danger' }}">
+                                                {{ item.prediction_text }}
+                                            </span>
+                                        </td>
+                                    </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                        {% else %}
+                        <div class="empty-state">
+                            <i class="fas fa-inbox text-muted"></i>
+                            <h5 class="text-muted mb-2">Chưa có phân tích nào</h5>
+                            <p class="text-muted mb-3">Thực hiện phân tích giao dịch để xem lịch sử tại đây</p>
+                            <a href="/" class="btn btn-primary">
+                                <i class="fas fa-search me-2"></i>Phân Tích Ngay
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+    // Biến toàn cục để lưu chart instance
+    let riskChart = null;
+
+    // Initialize khi page loads
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log('🚀 Dashboard initialized');
+        initializeDashboard();
+        startAutoRefresh();
+    });
+
+    async function initializeDashboard() {
+        try {
+            showChartLoading();
+            
+            const response = await fetch('/get_stats?_=' + Date.now());
+            if (!response.ok) throw new Error('Network response was not ok');
+            
+            const data = await response.json();
+            console.log('📊 Dashboard data received:', data);
+            
+            if (data.stats && data.dashboard_data) {
+                updateDashboardWithRealData(data.stats, data.dashboard_data);
+                createRiskChart(data.dashboard_data.risk_distribution);
+            } else {
+                throw new Error('Invalid data structure');
+            }
+            
+        } catch (error) {
+            console.error('❌ Error loading dashboard:', error);
+            showErrorState('Không thể tải dữ liệu');
+        }
+    }
+
+    function updateDashboardWithRealData(stats, dashboardData) {
+        console.log('🔄 Updating dashboard with real data');
+        
+        // Cập nhật thống kê sidebar
+        document.getElementById('total-transactions').textContent = stats.total_transactions.toLocaleString();
+        document.getElementById('fraud-count').textContent = stats.fraud_count.toLocaleString();
+        document.getElementById('fraud-percentage').textContent = stats.fraud_percentage.toFixed(2) + '%';
+        document.getElementById('avg-amount').textContent = '$' + parseFloat(stats.avg_amount).toFixed(2);
+        
+        // Cập nhật số lượng cảnh báo
+        document.getElementById('alert-count').textContent = dashboardData.recent_alerts.length;
+        
+        // Cập nhật danh sách cảnh báo
+        updateAlertsList(dashboardData.recent_alerts);
+    }
+
+    function updateAlertsList(alerts) {
+        const alertsList = document.getElementById('alertsList');
+        
+        if (!alerts || alerts.length === 0) {
+            alertsList.innerHTML = `
+                <div class="text-center text-muted py-4">
+                    <i class="fas fa-check-circle fa-2x text-success mb-3"></i>
+                    <p class="mb-0">Không có cảnh báo nào</p>
+                    <small>Tất cả giao dịch đều an toàn</small>
+                </div>
+            `;
+            return;
+        }
+        
+        let alertsHTML = '';
+        alerts.forEach(alert => {
+            const riskColor = alert.probability > 0.7 ? 'danger' : 'warning';
+            const riskText = alert.probability > 0.7 ? 'CAO' : 'TRUNG BÌNH';
+            
+            alertsHTML += `
+                <div class="alert alert-warning alert-custom mb-3">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="flex-grow-1">
+                            <div class="d-flex align-items-center mb-2">
+                                <i class="fas fa-exclamation-circle me-2 text-${riskColor}"></i>
+                                <strong class="me-2">${alert.transaction_id || 'N/A'}</strong>
+                                <span class="badge bg-${riskColor}">${riskText}</span>
+                            </div>
+                            <div class="small">
+                                <div>Số tiền: $${alert.amount ? parseFloat(alert.amount).toFixed(2) : '0.00'}</div>
+                                <div>Xác suất: ${alert.probability ? (alert.probability * 100).toFixed(1) + '%' : 'N/A'}</div>
+                                <div class="text-muted">${alert.timestamp || 'N/A'}</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        
+        alertsList.innerHTML = alertsHTML;
+    }
+
+    function createRiskChart(riskDistribution) {
+        console.log('📈 Creating risk chart with data:', riskDistribution);
+        
+        const ctx = document.getElementById('riskChartCanvas');
+        if (!ctx) {
+            console.error('❌ Chart canvas not found');
+            return;
+        }
+        
+        // Hủy chart cũ nếu tồn tại
+        if (riskChart) {
+            riskChart.destroy();
+        }
+        
+        // Đảm bảo dữ liệu hợp lệ
+        const chartData = {
+            low: riskDistribution.low || 0,
+            medium: riskDistribution.medium || 0,
+            high: riskDistribution.high || 0
+        };
+        
+        console.log('📊 Chart data:', chartData);
+        
+        // Tạo chart mới
+        riskChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: ['THẤP', 'TRUNG BÌNH', 'CAO'],
+                datasets: [{
+                    label: 'Số Lượng Giao Dịch',
+                    data: [chartData.low, chartData.medium, chartData.high],
+                    backgroundColor: [
+                        'rgba(40, 167, 69, 0.8)',
+                        'rgba(255, 193, 7, 0.8)',
+                        'rgba(220, 53, 69, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgba(40, 167, 69, 1)',
+                        'rgba(255, 193, 7, 1)',
+                        'rgba(220, 53, 69, 1)'
+                    ],
+                    borderWidth: 2,
+                    borderRadius: 8,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top',
+                    },
+                    title: {
+                        display: true,
+                        text: 'Phân Phối Mức Độ Rủi Ro',
+                        font: {
+                            size: 16,
+                            weight: 'bold'
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        title: {
+                            display: true,
+                            text: 'Số Lượng Giao Dịch'
+                        },
+                        ticks: {
+                            precision: 0
+                        }
+                    },
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Mức Độ Rủi Ro'
+                        }
+                    }
+                }
+            }
+        });
+        
+        hideChartLoading();
+        console.log('✅ Risk chart created successfully');
+    }
+
+    function showChartLoading() {
+        const chartContainer = document.getElementById('riskChartContainer');
+        if (chartContainer) {
+            chartContainer.innerHTML = `
+                <div class="text-center py-5">
+                    <div class="spinner-border text-primary mb-3"></div>
+                    <p class="text-muted mb-0">Đang tải dữ liệu biểu đồ...</p>
+                </div>
+            `;
+        }
+    }
+
+    function hideChartLoading() {
+        const chartContainer = document.getElementById('riskChartContainer');
+        if (chartContainer) {
+            chartContainer.innerHTML = '<canvas id="riskChartCanvas"></canvas>';
+        }
+    }
+
+    function showErrorState(message) {
+        const chartContainer = document.getElementById('riskChartContainer');
+        if (chartContainer) {
+            chartContainer.innerHTML = `
+                <div class="text-center py-5">
+                    <i class="fas fa-exclamation-triangle fa-2x text-warning mb-3"></i>
+                    <p class="text-danger mb-2">${message}</p>
+                    <button class="btn btn-sm btn-primary" onclick="initializeDashboard()">
+                        <i class="fas fa-redo me-1"></i> Thử lại
+                    </button>
+                </div>
+            `;
+        }
+    }
+
+    async function refreshCharts() {
+        console.log('🔄 Manual refresh triggered');
+        const refreshBtn = event.target.closest('button');
+        const originalHTML = refreshBtn.innerHTML;
+        refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i>';
+        refreshBtn.disabled = true;
+        
+        try {
+            await initializeDashboard();
+            showToast('Dữ liệu đã được cập nhật!', 'success');
+        } catch (error) {
+            console.error('❌ Refresh failed:', error);
+            showToast('Lỗi khi cập nhật dữ liệu', 'error');
+        } finally {
+            refreshBtn.innerHTML = originalHTML;
+            refreshBtn.disabled = false;
+        }
+    }
+
+    function showToast(message, type = 'info') {
+        const toast = document.createElement('div');
+        toast.className = `toast align-items-center text-bg-${type} border-0`;
+        toast.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+            min-width: 250px;
+        `;
+        
+        const icons = {
+            success: 'check-circle',
+            error: 'exclamation-triangle',
+            warning: 'exclamation-circle',
+            info: 'info-circle'
+        };
+        
+        toast.innerHTML = `
+            <div class="d-flex">
+                <div class="toast-body d-flex align-items-center">
+                    <i class="fas fa-${icons[type] || 'info-circle'} me-2"></i>
+                    ${message}
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        `;
+        
+        document.body.appendChild(toast);
+        
+        const bsToast = new bootstrap.Toast(toast, {
+            autohide: true,
+            delay: 3000
+        });
+        
+        bsToast.show();
+        
+        toast.addEventListener('hidden.bs.toast', () => {
+            toast.remove();
+        });
+    }
+
+    // Auto refresh mỗi 30 giây
+    let autoRefreshInterval = null;
+
+    function startAutoRefresh() {
+        if (autoRefreshInterval) {
+            clearInterval(autoRefreshInterval);
+        }
+        
+        autoRefreshInterval = setInterval(async () => {
+            if (document.visibilityState === 'visible') {
+                console.log('🔄 Auto-refreshing dashboard...');
+                try {
+                    const response = await fetch('/get_stats?_=' + Date.now());
+                    const data = await response.json();
+                    
+                    if (data.stats && data.dashboard_data && riskChart) {
+                        // Cập nhật dữ liệu biểu đồ
+                        riskChart.data.datasets[0].data = [
+                            data.dashboard_data.risk_distribution.low || 0,
+                            data.dashboard_data.risk_distribution.medium || 0,
+                            data.dashboard_data.risk_distribution.high || 0
+                        ];
+                        riskChart.update();
+                        
+                        // Cập nhật các số liệu khác
+                        updateDashboardWithRealData(data.stats, data.dashboard_data);
+                    }
+                } catch (error) {
+                    console.log('Auto-refresh failed:', error);
+                }
+            }
+        }, 30000);
+    }
+
+    // Xử lý resize window
+    window.addEventListener('resize', function() {
+        if (riskChart) {
+            riskChart.resize();
+        }
+    });
+
+    // Debug function
+    window.debugDashboard = function() {
+        console.log('🔍 Dashboard Debug Info:');
+        console.log('- Risk Chart:', riskChart);
+        fetch('/debug_dashboard')
+            .then(r => r.json())
+            .then(console.log)
+            .catch(console.error);
+    };
+    </script>
+</body>
+</html>

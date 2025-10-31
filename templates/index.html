@@ -1,0 +1,2881 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <!-- ================================================== -->
+    <!-- PHẦN 1: THIẾT LẬP CƠ BẢN & META TAGS -->
+    <!-- ================================================== -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Fraud Detection System</title>
+    
+    <!-- ================================================== -->
+    <!-- PHẦN 2: IMPORT THƯ VIỆN CSS & FONT -->
+    <!-- ================================================== -->
+    <!-- Bootstrap 5 CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Chart.js cho biểu đồ -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- ================================================== -->
+    <!-- PHẦN 3: CSS TÙY CHỈNH - STYLING -->
+    <!-- ================================================== -->
+    <style>
+        /* Biến màu sắc chính cho toàn bộ hệ thống */
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --dark: #2c3e50;
+            --light: #ecf0f1;
+            --gradient-start: #667eea;
+            --gradient-end: #764ba2;
+        }
+        
+        /* Thiết lập body với background gradient */
+        body {
+            background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding-bottom: 20px;
+        }
+        
+        /* Hiệu ứng glassmorphism cho card */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        /* Hiệu ứng hover cho glass card */
+        .glass-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+        }
+        
+        /* Styling cho navigation tabs */
+        .nav-tabs .nav-link {
+            border: none;
+            padding: 15px 20px;
+            font-weight: 600;
+            color: #6c757d;
+            transition: all 0.3s ease;
+        }
+        
+        /* Styling cho tab active */
+        .nav-tabs .nav-link.active {
+            background: transparent;
+            border-bottom: 4px solid var(--secondary);
+            color: var(--secondary);
+            transform: translateY(-2px);
+        }
+        
+        /* Hiệu ứng hover cho tab */
+        .nav-tabs .nav-link:hover {
+            color: var(--secondary);
+            transform: translateY(-2px);
+        }
+        
+        /* Các class cho mức độ rủi ro */
+        .risk-low { 
+            border-left: 6px solid var(--success);
+            background: linear-gradient(135deg, #f8fff8 0%, #e8f5e8 100%);
+        }
+        .risk-medium { 
+            border-left: 6px solid var(--warning);
+            background: linear-gradient(135deg, #fffbf0 0%, #fef5e7 100%);
+        }
+        .risk-high { 
+            border-left: 6px solid var(--danger);
+            background: linear-gradient(135deg, #fff5f5 0%, #feebeb 100%);
+        }
+        
+        /* Hiệu ứng cho input group */
+        .feature-input-group {
+            transition: all 0.3s ease;
+            border-radius: 15px;
+        }
+        
+        .feature-input-group:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        /* Nút với hiệu ứng pulse */
+        .pulse {
+            animation: pulse 2s infinite;
+            border: none;
+            background: linear-gradient(135deg, var(--secondary), #2980b9);
+            font-weight: 700;
+            letter-spacing: 0.5px;
+        }
+        
+        .pulse:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(52, 152, 219, 0.3);
+        }
+        
+        /* Animation cho nút pulse */
+        @keyframes pulse {
+            0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(52, 152, 219, 0.7); }
+            50% { transform: scale(1.02); }
+            70% { box-shadow: 0 0 0 10px rgba(52, 152, 219, 0); }
+            100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(52, 152, 219, 0); }
+        }
+        
+        /* Styling cho form controls */
+        .form-control, .form-select {
+            border-radius: 12px;
+            border: 2px solid #e9ecef;
+            padding: 12px 15px;
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--secondary);
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        /* ================================================== -->
+        <!-- PHẦN 4: RESPONSIVE DESIGN - MOBILE OPTIMIZATIONS -->
+        <!-- ================================================== -->
+        
+        /* Tablet và mobile nhỏ */
+        @media (max-width: 768px) {
+            .container {
+                padding-left: 15px;
+                padding-right: 15px;
+            }
+            
+            .glass-card {
+                margin: 10px;
+                border-radius: 15px;
+            }
+            
+            .display-4 {
+                font-size: 2rem;
+            }
+            
+            .btn-lg {
+                padding: 12px 20px;
+                font-size: 1rem;
+            }
+            
+            .card-body {
+                padding: 15px;
+            }
+            
+            .nav-tabs .nav-link {
+                padding: 12px 15px;
+                font-size: 0.9rem;
+            }
+        }
+        
+        /* Mobile rất nhỏ */
+        @media (max-width: 576px) {
+            body {
+                background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+                padding: 10px 0;
+            }
+            
+            .navbar-brand {
+                font-size: 1.1rem;
+            }
+            
+            .display-4 {
+                font-size: 1.8rem;
+            }
+            
+            .lead {
+                font-size: 1rem;
+            }
+        }
+
+        /* ================================================== -->
+        <!-- PHẦN 4.1: RESPONSIVE DESIGN IMPROVEMENTS -->
+        <!-- ================================================== -->
+        
+        /* Mobile nhỏ hơn 576px */
+        @media (max-width: 575.98px) {
+            .container {
+                padding-left: 10px;
+                padding-right: 10px;
+            }
+            
+            .glass-card {
+                margin: 5px 0;
+                border-radius: 12px;
+            }
+            
+            /* Fix header tràn chữ */
+            .navbar-brand {
+                font-size: 1rem;
+                max-width: 180px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
+            }
+            
+            /* Fix main header */
+            .display-4 {
+                font-size: 1.5rem !important;
+                line-height: 1.3;
+            }
+            
+            .lead {
+                font-size: 0.9rem;
+            }
+            
+            /* Fix badges trong header */
+            .badge.fs-6 {
+                font-size: 0.7rem !important;
+                padding: 6px 8px;
+                margin: 2px 0;
+            }
+            
+            /* Fix tabs navigation */
+            .nav-tabs .nav-link {
+                padding: 10px 12px;
+                font-size: 0.8rem;
+            }
+            
+            .nav-tabs .nav-link span.d-md-none {
+                display: inline-block !important;
+            }
+            
+            .nav-tabs .nav-link span.d-none.d-md-inline {
+                display: none !important;
+            }
+            
+            /* Fix card content */
+            .card-body {
+                padding: 12px;
+            }
+            
+            .btn-lg {
+                padding: 10px 16px;
+                font-size: 0.9rem;
+            }
+            
+            /* Fix system info cho mobile */
+            .system-info-section .row.g-2 .col-6 {
+                margin-bottom: 8px;
+            }
+            
+            .system-info-section .fw-bold.fs-6 {
+                font-size: 0.8rem !important;
+            }
+            
+            .system-info-section small {
+                font-size: 0.7rem;
+            }
+        }
+
+        /* Tablet 576px - 768px */
+        @media (max-width: 768px) {
+            .container {
+                padding-left: 15px;
+                padding-right: 15px;
+            }
+            
+            /* Fix chữ tràn trong cards */
+            .card-header h6,
+            .card-header h5 {
+                font-size: 0.9rem;
+            }
+            
+            .form-label {
+                font-size: 0.85rem;
+            }
+            
+            /* Fix progress bars */
+            .progress {
+                height: 20px;
+            }
+            
+            .progress-bar {
+                font-size: 0.8rem;
+            }
+            
+            /* Fix alerts */
+            .alert {
+                padding: 12px 15px;
+            }
+            
+            /* Fix tables */
+            .table-responsive {
+                font-size: 0.8rem;
+            }
+            
+            .table td, .table th {
+                padding: 8px 10px;
+            }
+        }
+
+        /* Fix riêng cho dashboard cards trên mobile */
+        @media (max-width: 768px) {
+            .glass-card .row.text-center .col-4 {
+                margin-bottom: 10px;
+            }
+            
+            .glass-card .card.bg-primary,
+            .glass-card .card.bg-success,
+            .glass-card .card.bg-danger,
+            .glass-card .card.bg-warning {
+                margin-bottom: 8px;
+            }
+            
+            /* Fix chữ trắng bị tràn */
+            .glass-card .text-white {
+                word-wrap: break-word;
+                overflow-wrap: break-word;
+            }
+            
+            .glass-card h4 {
+                font-size: 1.2rem;
+                line-height: 1.2;
+            }
+            
+            .glass-card small {
+                font-size: 0.75rem;
+            }
+        }
+
+        /* Đảm bảo chữ không bị tràn */
+        .text-overflow-fix {
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            hyphens: auto;
+        }
+
+        /* Fix cho các badge và label */
+        .badge, .btn, .form-label {
+            white-space: normal !important;
+            word-wrap: break-word;
+        }
+
+        /* ================================================== -->
+        <!-- PHẦN 4.2: CARD HEIGHT BALANCING WITH EXPANSION -->
+        <!-- ================================================== */
+
+        /* Cân bằng cơ bản */
+        .row.mt-4 {
+            display: flex;
+            align-items: stretch;
+        }
+
+        .col-md-6 {
+            display: flex;
+        }
+
+        .glass-card {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+            min-height: 550px; /* Chiều cao cơ bản */
+        }
+
+        .glass-card .card-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* QUAN TRỌNG: Chỉ card Hệ Thống mở rộng khi có system info */
+        #monitoringCard.has-system-info {
+            min-height: 750px !important; /* Chỉ card này mở rộng */
+        }
+
+        /* QUAN TRỌNG: Card Tổng Quan LUÔN giữ nguyên chiều cao */
+        .col-md-6:first-child .glass-card {
+            min-height: 550px !important; /* Luôn cố định */
+        }
+
+        /* Responsive cho mobile */
+        @media (max-width: 768px) {
+            .glass-card {
+                min-height: 400px !important;
+            }
+            
+            #monitoringCard.has-system-info {
+                min-height: 600px !important;
+            }
+            
+            .row.mt-4 {
+                display: block;
+            }
+            
+            .col-md-6 {
+                display: block;
+            }
+        }
+
+        /* ================================================== -->
+        <!-- PHẦN 5: CUSTOM COMPONENTS & UTILITIES -->
+        <!-- ================================================== -->
+        
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: var(--secondary);
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: #2980b9;
+        }
+        
+        /* Loading animation */
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+            border-width: 0.3em;
+        }
+        
+        /* Feature icon styles */
+        .feature-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+        
+        /* Màu sắc cho các icon feature */
+        .feature-icon.amount { background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
+        .feature-icon.time { background: linear-gradient(135deg, #f093fb, #f5576c); color: white; }
+        .feature-icon.location { background: linear-gradient(135deg, #4facfe, #00f2fe); color: white; }
+        .feature-icon.result { background: linear-gradient(135deg, #43e97b, #38f9d7); color: white; }
+        .feature-icon.accuracy { background: linear-gradient(135deg, #fa709a, #fee140); color: white; }
+        
+        /* Progress bar customization */
+        .progress {
+            height: 25px;
+            border-radius: 12px;
+            background: #e9ecef;
+            overflow: hidden;
+        }
+        
+        .progress-bar {
+            border-radius: 12px;
+            transition: width 1s ease-in-out;
+            font-weight: 600;
+        }
+        
+        /* Alert customization */
+        .alert {
+            border: none;
+            border-radius: 15px;
+            padding: 20px;
+            border-left: 6px solid;
+        }
+        
+        /* Tab content animations */
+        .tab-pane {
+            animation: fadeIn 0.5s ease-in;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Thêm CSS cho bảng kết quả - PHẦN MỚI */
+        .table-responsive {
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .table th {
+            background: linear-gradient(135deg, #2c3e50, #34495e);
+            color: white;
+            border: none;
+            padding: 12px 15px;
+            font-weight: 600;
+        }
+
+        .table td {
+            padding: 12px 15px;
+            vertical-align: middle;
+            border-color: #f1f3f4;
+        }
+
+        /* Loading animation improved */
+        #batchLoading {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- ================================================== -->
+    <!-- PHẦN 6: NAVIGATION BAR -->
+    <!-- ================================================== -->
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark fixed-top">
+        <div class="container">
+            <!-- Logo và brand name -->
+            <a class="navbar-brand" href="#">
+                <i class="fas fa-shield-alt me-2"></i>
+                <strong>AI FRAUD GUARD</strong>
+            </a>
+            
+            <!-- Mobile menu toggle button -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <!-- Navigation links -->
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <div class="navbar-nav ms-auto">
+                    <a class="nav-link active" href="/">
+                        <i class="fas fa-search me-1"></i> Phân Tích
+                    </a>
+                    <a class="nav-link" href="/dashboard">
+                        <i class="fas fa-tachometer-alt me-1"></i> Dashboard
+                    </a>
+                    <a class="nav-link" href="/reports">
+                        <i class="fas fa-chart-bar me-1"></i> Báo Cáo
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ================================================== -->
+    <!-- PHẦN 7: MAIN CONTENT CONTAINER -->
+    <!-- ================================================== -->
+    <div class="container py-5 mt-5">
+        <!-- Header Section với thông tin chính -->
+        <div class="text-center text-white mb-5">
+            <h1 class="display-4 fw-bold mb-3">
+                <i class="fas fa-robot me-3"></i>
+                HỆ THỐNG PHÁT HIỆN GIAN LẬN AI
+            </h1>
+            <p class="lead fs-5">Sử dụng Trí Tuệ Nhân Tạo để bảo vệ giao dịch của bạn trong thời gian thực</p>
+            
+            <!-- Badges thông tin hệ thống -->
+            <div class="row justify-content-center mt-4">
+                <div class="col-auto">
+                    <span class="badge bg-success fs-6 p-2">
+                        <i class="fas fa-bolt me-1"></i> Xử lý 0.15s
+                    </span>
+                </div>
+                <div class="col-auto">
+                    <span class="badge bg-info fs-6 p-2">
+                        <i class="fas fa-shield-alt me-1"></i> Độ chính xác 98.5%
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================== -->
+        <!-- PHẦN 8: MAIN ANALYSIS CARD VỚI TABS -->
+        <!-- ================================================== -->
+        <div class="glass-card p-4 mb-4">
+            <!-- Navigation Tabs cho các chế độ phân tích -->
+            <ul class="nav nav-tabs nav-justified mb-4" id="analysisTabs">
+                <li class="nav-item">
+                    <a class="nav-link active" data-bs-toggle="tab" href="#single">
+                        <i class="fas fa-search me-2"></i> 
+                        <span class="d-none d-md-inline">Phân Tích Đơn Lẻ</span>
+                        <span class="d-md-none">Đơn Lẻ</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-bs-toggle="tab" href="#batch">
+                        <i class="fas fa-layer-group me-2"></i>
+                        <span class="d-none d-md-inline">Phân Tích Hàng Loạt</span>
+                        <span class="d-md-none">Hàng Loạt</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" data-bs-toggle="tab" href="#realtime">
+                        <i class="fas fa-bolt me-2"></i>
+                        <span class="d-none d-md-inline">Giám Sát Thời Gian Thực</span>
+                        <span class="d-md-none">Thời Gian Thực</span>
+                    </a>
+                </li>
+            </ul>
+
+            <!-- Tab Content -->
+            <div class="tab-content">
+                <!-- ================================================== -->
+                <!-- PHẦN 8.1: TAB PHÂN TÍCH ĐƠN LẺ -->
+                <!-- ================================================== -->
+                <div class="tab-pane fade show active" id="single">
+                    <div class="row g-4">
+                        <!-- Cột trái: Form nhập liệu -->
+                        <div class="col-lg-6">
+                            <h4 class="mb-4"><i class="fas fa-credit-card me-2"></i> Thông Tin Giao Dịch</h4>
+                            
+                            <!-- Card thông tin cơ bản -->
+                            <div class="card mb-4">
+                                <div class="card-header bg-light">
+                                    <h6 class="mb-0"><i class="fas fa-info-circle me-2"></i> Thông Tin Cơ Bản</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="row g-3">
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-semibold">💰 Số Tiền ($)*</label>
+                                            <input type="number" class="form-control" id="amount" value="150.00" min="0" step="0.01" placeholder="Nhập số tiền">
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-semibold">🌙 Thời Gian*</label>
+                                            <select class="form-select" id="timeOfDay">
+                                                <option value="0">⏰ Ban ngày (6h-18h)</option>
+                                                <option value="1">🌙 Ban đêm (18h-6h)</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row g-3 mt-1">
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-semibold">📍 Địa Điểm*</label>
+                                            <select class="form-select" id="location">
+                                                <option value="0">🏠 Trong nước</option>
+                                                <option value="1">✈️ Nước ngoài</option>
+                                                <option value="2">🌐 Online</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label fw-semibold">💳 Loại Giao Dịch*</label>
+                                            <select class="form-select" id="transactionType">
+                                                <option value="0">🛍️ Mua sắm</option>
+                                                <option value="1">🏧 Rút tiền</option>
+                                                <option value="2">🔄 Chuyển khoản</option>
+                                                <option value="3">🧾 Thanh toán hóa đơn</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Card lịch sử hành vi -->
+                            <div class="card mb-4">
+                                <div class="card-header bg-light">
+                                    <h6 class="mb-0"><i class="fas fa-history me-2"></i> Lịch Sử Hành Vi</h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold">📊 Tần suất giao dịch so với bình thường</label>
+                                        <select class="form-select" id="frequency">
+                                            <option value="0">📉 Thấp hơn</option>
+                                            <option value="1" selected>📈 Bình thường</option>
+                                            <option value="2">🚀 Cao hơn</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold">💰 Số tiền so với trung bình</label>
+                                        <select class="form-select" id="amountComparison">
+                                            <option value="0">📉 Nhỏ hơn nhiều</option>
+                                            <option value="1">📉 Nhỏ hơn</option>
+                                            <option value="2" selected>📊 Bình thường</option>
+                                            <option value="3">📈 Lớn hơn</option>
+                                            <option value="4">🚀 Lớn hơn nhiều</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="form-label fw-semibold">🏪 Merchant mới hay cũ?</label>
+                                        <select class="form-select" id="merchantHistory">
+                                            <option value="0">🆕 Merchant mới (lần đầu)</option>
+                                            <option value="1" selected>👍 Merchant quen thuộc</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Card chế độ nâng cao -->
+                            <div class="card">
+                                <div class="card-header bg-light">
+                                    <h6 class="mb-0">
+                                        <i class="fas fa-cogs me-2"></i> Chế Độ Nâng Cao 
+                                        <small class="text-muted">- Dành cho chuyên gia</small>
+                                    </h6>
+                                </div>
+                                <div class="card-body">
+                                    <div class="form-check form-switch mb-3">
+                                        <input class="form-check-input" type="checkbox" id="advancedMode">
+                                        <label class="form-check-label fw-semibold" for="advancedMode">
+                                            <i class="fas fa-code me-1"></i> Nhập trực tiếp 30 đặc trưng
+                                        </label>
+                                    </div>
+                                    
+                                    <div id="advancedInput" style="display: none;">
+                                        <textarea class="form-control" id="featuresInput" rows="4" placeholder="Nhập 30 giá trị cách nhau bằng dấu phẩy...">0.1,-1.2,0.8,1.5,-0.3,0.7,-1.8,0.9,-0.5,1.2,0.3,-0.8,1.1,-0.2,0.6,-1.5,0.4,-0.9,1.3,-0.1,0.5,-1.1,0.8,-0.4,1.4,0.2,-0.7,0.9,-0.3,1.0</textarea>
+                                        <small class="text-muted"><i class="fas fa-info-circle me-1"></i> Ví dụ: 0.1,-1.2,0.8,1.5,-0.3,...</small>
+                                        <button class="btn btn-outline-secondary btn-sm w-100 mt-2" onclick="analyzeAdvanced()">
+                                            <i class="fas fa-bolt me-1"></i> Phân Tích Nâng Cao
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Nút phân tích chính -->
+                            <button class="btn btn-primary btn-lg w-100 mt-4 pulse" onclick="analyzeFromForm()">
+                                <i class="fas fa-bolt me-2"></i> 🔍 PHÂN TÍCH GIAN LẬN
+                            </button>
+                        </div>
+
+                        <!-- Cột phải: Hiển thị kết quả -->
+                        <div class="col-lg-6">
+                            <!-- Section hiển thị kết quả -->
+                            <div id="resultSection">
+                                <div class="card h-100">
+                                    <div class="card-body text-center text-muted d-flex flex-column justify-content-center py-5">
+                                        <i class="fas fa-search fa-4x mb-4 text-primary"></i>
+                                        <h4 class="fw-bold">Nhập thông tin giao dịch để phân tích</h4>
+                                        <p class="fs-6">Hệ thống AI sẽ đánh giá rủi ro gian lận trong 0.15s với độ chính xác 98.5%</p>
+                                        <div class="mt-3">
+                                            <div class="row text-center">
+                                                <div class="col-4">
+                                                    <i class="fas fa-brain fa-2x text-info mb-2"></i>
+                                                    <p class="small mb-0">AI Power</p>
+                                                </div>
+                                                <div class="col-4">
+                                                    <i class="fas fa-bolt fa-2x text-warning mb-2"></i>
+                                                    <p class="small mb-0">0.15s</p>
+                                                </div>
+                                                <div class="col-4">
+                                                    <i class="fas fa-shield-alt fa-2x text-success mb-2"></i>
+                                                    <p class="small mb-0">98.5%</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Section loading khi đang phân tích -->
+                            <div id="waitingSection" class="text-center py-5" style="display: none;">
+                                <div class="spinner-border text-primary mb-4"></div>
+                                <h5 class="fw-bold">🤖 AI đang phân tích giao dịch...</h5>
+                                <p class="text-muted">Hệ thống đang kiểm tra 100+ patterns gian lận để bảo vệ bạn</p>
+                                <div class="progress mt-3" style="height: 6px;">
+                                    <div class="progress-bar progress-bar-striped progress-bar-animated" style="width: 100%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================================================== -->
+                <!-- PHẦN 8.2: TAB PHÂN TÍCH HÀNG LOẠT -->
+                <!-- ================================================== -->
+                <div class="tab-pane fade" id="batch">
+                    <div class="row g-4">
+                        <!-- Cột trái: Upload và nhập liệu -->
+                        <div class="col-lg-6">
+                            <!-- Card upload file CSV -->
+                            <div class="card mb-4">
+                                <div class="card-header bg-light">
+                                    <h5 class="mb-0"><i class="fas fa-upload me-2"></i> Upload File CSV</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div class="mb-3">
+                                        <label class="form-label fw-semibold">📁 Chọn file CSV</label>
+                                        <input class="form-control" type="file" id="batchFile" accept=".csv">
+                                        <small class="text-muted">
+                                            Hỗ trợ đa dạng cấu trúc file. Hệ thống tự động nhận diện các cột số.
+                                        </small>
+                                    </div>
+                                    
+                                    <div class="alert alert-info">
+                                        <h6><i class="fas fa-lightbulb me-2"></i> Hỗ trợ cấu trúc file:</h6>
+                                        <div class="row">
+                                            <div class="col-md-6">
+                                                <ul class="small mb-0">
+                                                    <li>✅ Cột số (V1-V30, Feature1-FeatureN)</li>
+                                                    <li>✅ Cột số tiền (Amount, Value, Total)</li>
+                                                    <li>✅ Cột tên (Merchant, Store, Name)</li>
+                                                </ul>
+                                            </div>
+                                            <div class="col-md-6">
+                                                <ul class="small mb-0">
+                                                    <li>✅ Cột thời gian (Time, Date)</li>
+                                                    <li>✅ File có header</li>
+                                                    <li>✅ Định dạng CSV tiêu chuẩn</li>
+                                                </ul>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <button class="btn btn-primary w-100 mb-3" onclick="processBatchFile()" id="processBtn">
+                                        <i class="fas fa-cogs me-2"></i> Phân Tích File CSV
+                                    </button>
+                                    
+                                    <div class="d-grid gap-2">
+                                        <button class="btn btn-outline-success" onclick="downloadSampleCSV()">
+                                            <i class="fas fa-download me-2"></i> Tải File Mẫu
+                                        </button>
+                                        <button class="btn btn-outline-info" onclick="showCSVGuide()">
+                                            <i class="fas fa-question-circle me-2"></i> Hướng Dẫn Định Dạng
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Card nhập thủ công -->
+                            <div class="card">
+                                <div class="card-header bg-light">
+                                    <h5 class="mb-0"><i class="fas fa-edit me-2"></i> Hoặc Nhập Thủ Công</h5>
+                                </div>
+                                <div class="card-body">
+                                    <div id="batchInputs">
+                                        <!-- Dynamic batch inputs sẽ được thêm vào đây bằng JavaScript -->
+                                    </div>
+                                    <div class="d-grid gap-2">
+                                        <button class="btn btn-success" onclick="addBatchTransaction()">
+                                            <i class="fas fa-plus me-2"></i> Thêm Giao Dịch
+                                        </button>
+                                        <button class="btn btn-outline-primary" onclick="analyzeBatchManual()">
+                                            <i class="fas fa-bolt me-2"></i> Phân Tích Tất Cả
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Cột phải: Hiển thị kết quả -->
+                        <div class="col-lg-6">
+                            <!-- Khu vực hiển thị kết quả phân tích -->
+                            <div id="batchResults">
+                                <div class="card">
+                                    <div class="card-body text-center text-muted py-5">
+                                        <i class="fas fa-file-csv fa-3x mb-3"></i>
+                                        <h5>Chưa có kết quả phân tích</h5>
+                                        <p>Upload file CSV hoặc nhập thủ công để xem kết quả</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Loading indicator khi đang xử lý -->
+                            <div id="batchLoading" class="text-center py-4" style="display: none;">
+                                <div class="spinner-border text-primary mb-3"></div>
+                                <h5>Đang xử lý file...</h5>
+                                <p class="text-muted">Hệ thống đang phân tích các giao dịch</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ================================================== -->
+                <!-- PHẦN 8.3: TAB GIÁM SÁT THỜI GIAN THỰC -->
+                <!-- ================================================== -->
+                <div class="tab-pane fade" id="realtime">
+                    <div class="text-center py-4">
+                        <h4><i class="fas fa-satellite-dish me-2"></i> Giám Sát Thời Gian Thực</h4>
+                        <p class="text-muted fs-6">Mô phỏng hệ thống giám sát giao dịch liên tục 24/7</p>
+                        
+                        <!-- Thống kê thời gian thực -->
+                        <div class="row g-3 mt-4">
+                            <div class="col-6 col-md-3">
+                                <div class="card text-white bg-success h-100">
+                                    <div class="card-body text-center p-3">
+                                        <i class="fas fa-check-circle fa-2x mb-2"></i>
+                                        <h3 id="normalCount">0</h3>
+                                        <p class="small mb-0">Giao Dịch An Toàn</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="card text-white bg-warning h-100">
+                                    <div class="card-body text-center p-3">
+                                        <i class="fas fa-exclamation-triangle fa-2x mb-2"></i>
+                                        <h3 id="suspiciousCount">0</h3>
+                                        <p class="small mb-0">Đáng Ngờ</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="card text-white bg-danger h-100">
+                                    <div class="card-body text-center p-3">
+                                        <i class="fas fa-skull-crossbones fa-2x mb-2"></i>
+                                        <h3 id="fraudCount">0</h3>
+                                        <p class="small mb-0">Gian Lận</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-6 col-md-3">
+                                <div class="card text-white bg-info h-100">
+                                    <div class="card-body text-center p-3">
+                                        <i class="fas fa-chart-line fa-2x mb-2"></i>
+                                        <h3 id="totalCount">0</h3>
+                                        <p class="small mb-0">Tổng Giao Dịch</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Nút bắt đầu giám sát -->
+                        <button class="btn btn-primary btn-lg mt-4 px-5" onclick="startRealtimeMonitoring()">
+                            <i class="fas fa-play me-2"></i> Bắt Đầu Giám Sát
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================== -->
+        <!-- PHẦN 9: HELP SECTION - HƯỚNG DẪN SỬ DỤNG -->
+        <!-- ================================================== -->
+        <div class="row mt-4">
+            <div class="col-12">
+                <div class="glass-card">
+                    <div class="card-header bg-info text-white text-center py-4">
+                        <h3 class="mb-0"><i class="fas fa-question-circle me-2"></i> Hướng Dẫn Sử Dụng</h3>
+                        <p class="mb-0 mt-2 opacity-75">Tìm hiểu cách sử dụng hệ thống hiệu quả nhất</p>
+                    </div>
+                    <div class="card-body p-4">
+                        <!-- Grid các tính năng chính -->
+                        <div class="row g-4">
+                            <div class="col-md-4">
+                                <div class="text-center p-3 h-100">
+                                    <div class="feature-icon amount mx-auto">
+                                        <i class="fas fa-money-bill-wave"></i>
+                                    </div>
+                                    <h5 class="fw-bold">💰 Số Tiền</h5>
+                                    <p class="small text-muted">Nhập số tiền giao dịch thực tế. Hệ thống sẽ so sánh với lịch sử để phát hiện bất thường.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="text-center p-3 h-100">
+                                    <div class="feature-icon time mx-auto">
+                                        <i class="fas fa-clock"></i>
+                                    </div>
+                                    <h5 class="fw-bold">🌙 Thời Gian</h5>
+                                    <p class="small text-muted">Giao dịch ban đêm thường có rủi ro cao hơn. Hệ thống điều chỉnh đánh giá theo thời điểm.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="text-center p-3 h-100">
+                                    <div class="feature-icon location mx-auto">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                    </div>
+                                    <h5 class="fw-bold">📍 Địa Điểm</h5>
+                                    <p class="small text-muted">Giao dịch nước ngoài hoặc online cần giám sát kỹ. Hệ thống có database điểm gian lận.</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Kết quả và độ tin cậy -->
+                        <div class="row g-4 mt-2">
+                            <div class="col-md-6">
+                                <div class="p-3 h-100">
+                                    <div class="feature-icon result mx-auto mb-3" style="width: 60px; height: 60px;">
+                                        <i class="fas fa-chart-bar"></i>
+                                    </div>
+                                    <h5 class="fw-bold text-center">📊 Kết Quả Phân Tích</h5>
+                                    <div class="text-center">
+                                        <span class="badge bg-success fs-6 p-2 mb-2 w-100">THẤP - An toàn, cho phép thực hiện</span>
+                                        <span class="badge bg-warning fs-6 p-2 mb-2 w-100">TRUNG BÌNH - Cần xác minh thêm</span>
+                                        <span class="badge bg-danger fs-6 p-2 w-100">CAO - Nguy cơ cao, cần hành động ngay</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="text-center p-3 h-100">
+                                    <div class="feature-icon accuracy mx-auto mb-3" style="width: 60px; height: 60px;">
+                                        <i class="fas fa-shield-alt"></i>
+                                    </div>
+                                    <h5 class="fw-bold">🎯 Độ Tin Cậy</h5>
+                                    <p class="small text-muted">Hệ thống đạt 98.5% độ chính xác, huấn luyện trên 284,807 giao dịch thực tế.</p>
+                                    <div class="mt-3">
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar bg-success" style="width: 98.5%">
+                                                <span class="fw-bold">98.5%</span>
+                                            </div>
+                                        </div>
+                                        <small class="text-muted">Độ chính xác đã được kiểm chứng</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Mẹo sử dụng hiệu quả -->
+                        <div class="row mt-4">
+                            <div class="col-12">
+                                <div class="alert alert-info">
+                                    <h6 class="fw-bold"><i class="fas fa-lightbulb me-2"></i> MẸO SỬ DỤNG HIỆU QUẢ:</h6>
+                                    <div class="row mt-3">
+                                        <div class="col-md-6">
+                                            <ul class="list-unstyled">
+                                                <li class="mb-2">✅ <strong>Luôn cập nhật thông tin chính xác</strong></li>
+                                                <li class="mb-2">✅ <strong>Kiểm tra kỹ các giao dịch lớn</strong></li>
+                                                <li>✅ <strong>Theo dõi cảnh báo thường xuyên</strong></li>
+                                            </ul>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <ul class="list-unstyled">
+                                                <li class="mb-2">📱 <strong>Tương thích mobile hoàn toàn</strong></li>
+                                                <li class="mb-2">⚡ <strong>Xử lý nhanh 0.15s/giao dịch</strong></li>
+                                                <li>🔒 <strong>Bảo mật dữ liệu tuyệt đối</strong></li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================================================== -->
+        <!-- PHẦN 10: DASHBOARD SECTION - THAY THẾ BIỂU ĐỒ -->
+        <!-- ================================================== -->
+        <div class="row mt-4 align-items-stretch">
+            <!-- Dashboard Tổng Quan Giao Dịch -->
+            <div class="col-md-6">
+                <div class="glass-card p-4 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold"><i class="fas fa-tachometer-alt me-2"></i> Tổng Quan Rủi Ro</h5>
+                        <button class="btn btn-sm btn-outline-primary" onclick="refreshDashboard()">
+                            <i class="fas fa-sync-alt me-1"></i> Làm mới
+                        </button>
+                    </div>
+                    
+                    <!-- Thống kê nhanh -->
+                    <div class="row text-center mb-4">
+                        <div class="col-4">
+                            <div class="card bg-success text-white py-2">
+                                <h4 id="safeCount">0</h4>
+                                <small class="opacity-75">An Toàn</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="card bg-warning text-white py-2">
+                                <h4 id="warningCount">0</h4>
+                                <small class="opacity-75">Cảnh Báo</small>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="card bg-danger text-white py-2">
+                                <h4 id="fraudCount">0</h4>
+                                <small class="opacity-75">Gian Lận</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Phân bố số tiền -->
+                    <div class="mb-3">
+                        <h6><i class="fas fa-money-bill-wave me-2"></i> Phân Bố Số Tiền</h6>
+                        <div class="progress mb-2" style="height: 20px;">
+                            <div class="progress-bar bg-success" style="width: 70%">
+                                <small>&lt; $100: 70%</small>
+                            </div>
+                        </div>
+                        <div class="progress mb-2" style="height: 20px;">
+                            <div class="progress-bar bg-info" style="width: 20%">
+                                <small>$100-$500: 20%</small>
+                            </div>
+                        </div>
+                        <div class="progress" style="height: 20px;">
+                            <div class="progress-bar bg-danger" style="width: 10%">
+                                <small>&gt; $500: 10%</small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Phân bố thời gian -->
+                    <div class="mb-3">
+                        <h6><i class="fas fa-clock me-2"></i> Phân Bố Theo Giờ</h6>
+                        <div class="progress mb-1" style="height: 20px;">
+                            <div class="progress-bar bg-info" style="width: 60%">6h-12h: 60%</div>
+                        </div>
+                        <div class="progress mb-1" style="height: 20px;">
+                            <div class="progress-bar bg-warning" style="width: 25%">12h-18h: 25%</div>
+                        </div>
+                        <div class="progress" style="height: 20px;">
+                            <div class="progress-bar bg-danger" style="width: 15%">18h-6h: 15%</div>
+                        </div>
+                    </div>
+
+                    <!-- Phân bố địa điểm -->
+                    <div>
+                        <h6><i class="fas fa-map-marker-alt me-2"></i> Phân Bố Địa Điểm</h6>
+                        <div class="row text-center">
+                            <div class="col-4">
+                                <div class="card border-0 bg-light">
+                                    <div class="card-body py-2">
+                                        <i class="fas fa-home text-success mb-1"></i>
+                                        <h6 class="mb-0">72%</h6>
+                                        <small class="text-muted">Trong Nước</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="card border-0 bg-light">
+                                    <div class="card-body py-2">
+                                        <i class="fas fa-globe-asia text-warning mb-1"></i>
+                                        <h6 class="mb-0">18%</h6>
+                                        <small class="text-muted">Nước Ngoài</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="card border-0 bg-light">
+                                    <div class="card-body py-2">
+                                        <i class="fas fa-wifi text-danger mb-1"></i>
+                                        <h6 class="mb-0">10%</h6>
+                                        <small class="text-muted">Online</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Hệ Thống Giám Sát -->
+            <div class="col-md-6">
+                <div class="glass-card p-4 h-100" id="monitoringCard">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h5 class="fw-bold"><i class="fas fa-shield-alt me-2"></i> Hệ Thống Giám Sát</h5>
+                        <div>
+                            <button class="btn btn-sm btn-outline-primary me-2" onclick="refreshMonitoring()">
+                                <i class="fas fa-sync-alt me-1"></i> Làm mới
+                            </button>
+                            <button class="btn btn-sm btn-outline-info" onclick="showSystemInfo()">
+                                <i class="fas fa-info-circle"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Trạng thái hệ thống -->
+                    <div class="alert alert-success mb-3">
+                        <div class="d-flex align-items-center">
+                            <i class="fas fa-check-circle fa-lg me-3"></i>
+                            <div>
+                                <strong class="d-block">Hệ thống đang hoạt động tốt</strong>
+                                <small class="opacity-75">Đã phân tích: <span id="totalAnalyzed">0</span> giao dịch | Tỷ lệ gian lận: <span id="fraudRate">0%</span></small>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Hiệu suất AI -->
+                    <div class="mb-4">
+                        <h6><i class="fas fa-robot me-2"></i> Hiệu Suất AI</h6>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span>Độ chính xác:</span>
+                                <span class="fw-bold text-success">98.5%</span>
+                            </div>
+                            <div class="progress" style="height: 12px;">
+                                <div class="progress-bar bg-success" style="width: 98.5%"></div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <div class="d-flex justify-content-between mb-1">
+                                <span>Tốc độ xử lý:</span>
+                                <span class="fw-bold text-info">0.15s</span>
+                            </div>
+                            <div class="progress" style="height: 12px;">
+                                <div class="progress-bar bg-info" style="width: 95%"></div>
+                            </div>
+                        </div>
+                        <div>
+                            <div class="d-flex justify-content-between mb-1">
+                                <span>Độ tin cậy model:</span>
+                                <span class="fw-bold text-primary">99.2%</span>
+                            </div>
+                            <div class="progress" style="height: 12px;">
+                                <div class="progress-bar bg-primary" style="width: 99.2%"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Cảnh báo từ lịch sử phân tích -->
+                    <div>
+                        <h6><i class="fas fa-bell me-2"></i> Cảnh Báo Gần Đây</h6>
+                        <div id="recentAlerts">
+                            <div class="text-center text-muted py-3" id="noAlertsMessage">
+                                <i class="fas fa-bell-slash fa-lg mb-2"></i>
+                                <p class="small mb-0">Chưa có cảnh báo nào</p>
+                            </div>
+                            <!-- Alerts sẽ được thêm bằng JavaScript -->
+                        </div>
+                        
+                        <!-- Thống kê cảnh báo -->
+                        <div class="mt-3 p-2 bg-light rounded">
+                            <div class="row text-center">
+                                <div class="col-6">
+                                    <small class="text-muted">Cảnh báo hôm nay</small>
+                                    <h6 class="mb-0 text-warning" id="todayAlerts">0</h6>
+                                </div>
+                                <div class="col-6">
+                                    <small class="text-muted">Gian lận phát hiện</small>
+                                    <h6 class="mb-0 text-danger" id="todayFraud">0</h6>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    <!-- ================================================== -->
+    <!-- PHẦN 11: MODAL HƯỚNG DẪN CSV -->
+    <!-- ================================================== -->
+    <div class="modal fade" id="csvGuideModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title">
+                        <i class="fas fa-file-csv me-2"></i> Hướng Dẫn Định Dạng CSV
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>✅ Định dạng được hỗ trợ:</h6>
+                            <ul>
+                                <li><strong>Cột số liệu:</strong> V1, V2,..., Feature1, Feature2, Attr1, Attr2,...</li>
+                                <li><strong>Cột số tiền:</strong> Amount, amt, value, total, price</li>
+                                <li><strong>Cột mô tả:</strong> Merchant, store, name, description</li>
+                                <li><strong>Cột thời gian:</strong> Time, date, timestamp</li>
+                            </ul>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>📊 Ví dụ cấu trúc:</h6>
+                            <pre class="bg-light p-3 small">
+TransactionID, Feature1, Feature2, Amount, Merchant
+1, 0.123, -1.456, 150.00, "Store A"
+2, 1.234, 0.567, 75.50, "Store B"</pre>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-warning mt-3">
+                        <h6>💡 Lưu ý quan trọng:</h6>
+                        <ul class="mb-0">
+                            <li>File cần có ít nhất <strong>10 cột số</strong> để phân tích</li>
+                            <li>Hệ thống tự động nhận diện các cột phù hợp</li>
+                            <li>Các cột không phải số sẽ được bỏ qua</li>
+                            <li>Dữ liệu thiếu sẽ được điền giá trị mặc định</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Đóng</button>
+                    <button type="button" class="btn btn-primary" onclick="downloadSampleCSV()">
+                        <i class="fas fa-download me-2"></i> Tải File Mẫu
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================================================== -->
+    <!-- PHẦN 12: IMPORT JAVASCRIPT LIBRARIES -->
+    <!-- ================================================== -->
+    <!-- Bootstrap 5 JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- ================================================== -->
+    <!-- PHẦN 13: JAVASCRIPT CHÍNH - BUSINESS LOGIC -->
+    <!-- ================================================== -->
+    <script>
+        // Biến toàn cục để lưu timestamp
+        let currentTimestamp = Date.now();
+
+        // ==================================================
+        // PHẦN 13.1: HÀM XỬ LÝ BIỂU ĐỒ & GIAO DIỆN
+        // ==================================================
+        
+        /**
+         * Làm mới biểu đồ - gọi API để cập nhật dữ liệu biểu đồ
+         */
+        async function refreshCharts() {
+            try {
+                // Gọi API làm mới biểu đồ
+                const response = await fetch('/refresh_charts');
+                const result = await response.json();
+                
+                if (result.status === 'success') {
+                    // Thêm timestamp để bypass cache
+                    currentTimestamp = Date.now();
+                    
+                    // Làm mới ảnh biểu đồ
+                    const riskImg = document.querySelector('img[alt="Risk Distribution"]');
+                    const trendImg = document.querySelector('img[alt="Probability Trend"]');
+                    
+                    if (riskImg) {
+                        riskImg.src = `/static/risk_distribution.png?t=${currentTimestamp}`;
+                    }
+                    if (trendImg) {
+                        trendImg.src = `/static/probability_trend.png?t=${currentTimestamp}`;
+                    }
+                    
+                    // Hiệu ứng loading
+                    showToast('Biểu đồ đã được làm mới!', 'success');
+                } else {
+                    showToast('Lỗi khi làm mới biểu đồ: ' + result.message, 'error');
+                }
+            } catch (error) {
+                console.error('Lỗi làm mới biểu đồ:', error);
+                showToast('Lỗi kết nối khi làm mới biểu đồ', 'error');
+            }
+        }
+
+        /**
+         * Hiển thị thông tin biểu đồ
+         */
+        function showChartInfo() {
+            const chartInfo = document.getElementById('chartInfo');
+            chartInfo.style.display = chartInfo.style.display === 'none' ? 'block' : 'none';
+        }
+
+        /**
+         * Hiển thị fallback chart khi lỗi
+         */
+        function showFallbackChart() {
+            document.getElementById('trendChartFallback').style.display = 'block';
+        }
+
+        /**
+         * Tải dữ liệu biểu đồ mẫu
+         */
+        async function loadSampleChartData() {
+            try {
+                const response = await fetch('/chart_data');
+                const chartData = await response.json();
+                
+                console.log('Dữ liệu biểu đồ:', chartData);
+                showToast('Đã tải dữ liệu biểu đồ mẫu!', 'success');
+                
+                // Ẩn fallback và thử tải lại ảnh
+                document.getElementById('trendChartFallback').style.display = 'none';
+                refreshCharts();
+                
+            } catch (error) {
+                console.error('Lỗi tải dữ liệu biểu đồ:', error);
+                showToast('Lỗi khi tải dữ liệu biểu đồ', 'error');
+            }
+        }
+
+        // ==================================================
+        // PHẦN 13.2: HÀM PHÂN TÍCH GIAO DỊCH ĐƠN LẺ
+        // ==================================================
+        
+        /**
+         * Phân tích từ form thân thiện
+         */
+        async function analyzeFromForm() {
+            // Lấy dữ liệu từ form
+            const formData = {
+                amount: document.getElementById('amount').value,
+                timeOfDay: document.getElementById('timeOfDay').value,
+                location: document.getElementById('location').value,
+                transactionType: document.getElementById('transactionType').value,
+                frequency: document.getElementById('frequency').value,
+                amountComparison: document.getElementById('amountComparison').value,
+                merchantHistory: document.getElementById('merchantHistory').value
+            };
+
+            // Validate dữ liệu
+            if (!formData.amount || formData.amount <= 0) {
+                alert('Vui lòng nhập số tiền hợp lệ');
+                return;
+            }
+
+            // Hiển thị loading
+            showLoading();
+
+            try {
+                // Gọi API phân tích
+                const response = await fetch('/analyze_form', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+                hideLoading();
+                
+                if (result.status === 'success') {
+                    displayFormResults(result, formData);
+                } else {
+                    alert('Lỗi: ' + result.error);
+                }
+            } catch (error) {
+                hideLoading();
+                alert('Có lỗi xảy ra: ' + error);
+            }
+        }
+
+        /**
+         * Phân tích nâng cao với 30 features
+         */
+        async function analyzeAdvanced() {
+            const featuresInput = document.getElementById('featuresInput').value;
+            
+            if (!featuresInput) {
+                alert('Vui lòng nhập dữ liệu đặc trưng');
+                return;
+            }
+
+            showLoading();
+
+            try {
+                const features = featuresInput.split(',').map(x => parseFloat(x.trim()));
+                
+                if (features.length !== 30) {
+                    alert('Cần chính xác 30 giá trị đặc trưng');
+                    return;
+                }
+
+                // Gọi API phân tích nâng cao
+                const response = await fetch('/analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        features: features
+                    })
+                });
+
+                const result = await response.json();
+                hideLoading();
+                
+                if (result.status === 'success') {
+                    displayAdvancedResults(result);
+                } else {
+                    alert('Lỗi: ' + result.error);
+                }
+            } catch (error) {
+                hideLoading();
+                alert('Có lỗi xảy ra: ' + error);
+            }
+        }
+
+        // ==================================================
+        // PHẦN 13.3: HÀM HIỂN THỊ KẾT QUẢ
+        // ==================================================
+        
+        /**
+         * Hiển thị kết quả từ form
+         */
+        function displayFormResults(result, formData) {
+            const resultSection = document.getElementById('resultSection');
+            
+            // Mapping màu sắc và icon cho các mức độ rủi ro
+            const riskColors = {
+                'low': 'success',
+                'medium': 'warning', 
+                'high': 'danger'
+            };
+            
+            const riskIcons = {
+                'low': '✅',
+                'medium': '⚠️',
+                'high': '🚨'
+            };
+            
+            const riskTexts = {
+                'low': 'AN TOÀN',
+                'medium': 'CẢNH BÁO', 
+                'high': 'NGUY CƠ CAO'
+            };
+
+            // Tạo HTML cho kết quả
+            resultSection.innerHTML = `
+                <div class="card risk-${result.risk_level} h-100">
+                    <div class="card-header bg-${riskColors[result.risk_level]} text-white text-center py-3">
+                        <h4 class="mb-0 fw-bold">${riskIcons[result.risk_level]} ${riskTexts[result.risk_level]}</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <strong>💰 Số tiền:</strong> $${parseFloat(formData.amount).toLocaleString()}
+                            </div>
+                            <div class="col-md-6">
+                                <strong>📍 Địa điểm:</strong> ${getLocationText(formData.location)}
+                            </div>
+                        </div>
+                        
+                        <div class="text-center mb-4">
+                            <h3 class="fw-bold">Xác Suất Gian Lận: <span class="text-${riskColors[result.risk_level]}">${(result.probability * 100).toFixed(1)}%</span></h3>
+                            <div class="progress mt-2" style="height: 30px;">
+                                <div class="progress-bar bg-${riskColors[result.risk_level]}" 
+                                     style="width: ${result.probability * 100}%">
+                                    ${(result.probability * 100).toFixed(1)}%
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-${riskColors[result.risk_level]}">
+                            <h6 class="fw-bold"><i class="fas fa-robot me-2"></i> PHÂN TÍCH AI:</h6>
+                            <ul class="mb-0">
+                                ${result.insights.map(insight => `<li>${insight}</li>`).join('')}
+                            </ul>
+                        </div>
+                        
+                        <div class="mt-3">
+                            <h6 class="fw-bold"><i class="fas fa-lightbulb me-2"></i> ĐỀ XUẤT HÀNH ĐỘNG:</h6>
+                            <div class="alert ${result.risk_level === 'high' ? 'alert-danger' : result.risk_level === 'medium' ? 'alert-warning' : 'alert-success'}">
+                                ${getActionRecommendation(result.risk_level)}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        /**
+         * Hiển thị kết quả phân tích nâng cao
+         */
+        function displayAdvancedResults(result) {
+            const resultSection = document.getElementById('resultSection');
+            
+            const riskColors = {
+                'low': 'success',
+                'medium': 'warning', 
+                'high': 'danger'
+            };
+
+            resultSection.innerHTML = `
+                <div class="card risk-${result.risk_level} h-100">
+                    <div class="card-header bg-${riskColors[result.risk_level]} text-white text-center py-3">
+                        <h4 class="mb-0 fw-bold">${result.risk_icon} ${result.prediction === 1 ? 'PHÁT HIỆN GIAN LẬN' : 'GIAO DỊCH AN TOÀN'}</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="text-center mb-4">
+                            <h3 class="fw-bold">Xác Suất Gian Lận: <span class="text-${riskColors[result.risk_level]}">${(result.probability * 100).toFixed(1)}%</span></h3>
+                            <div class="progress mt-2" style="height: 30px;">
+                                <div class="progress-bar bg-${riskColors[result.risk_level]}" 
+                                     style="width: ${result.probability * 100}%">
+                                    ${(result.probability * 100).toFixed(1)}%
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="alert alert-${riskColors[result.risk_level]}">
+                            <h6 class="fw-bold"><i class="fas fa-robot me-2"></i> PHÂN TÍCH AI:</h6>
+                            <ul class="mb-0">
+                                ${result.insights.map(insight => `<li>${insight}</li>`).join('')}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==================================================
+        // PHẦN 13.4: HÀM HỖ TRỢ (HELPER FUNCTIONS)
+        // ==================================================
+        
+        /**
+         * Chuyển đổi giá trị location thành text
+         */
+        function getLocationText(locationValue) {
+            const locations = {
+                '0': '🏠 Trong nước',
+                '1': '✈️ Nước ngoài', 
+                '2': '🌐 Online'
+            };
+            return locations[locationValue] || 'Không xác định';
+        }
+
+        /**
+         * Lấy đề xuất hành động dựa trên mức độ rủi ro
+         */
+        function getActionRecommendation(riskLevel) {
+            const recommendations = {
+                'low': '✅ Giao dịch an toàn. Có thể cho phép thực hiện.',
+                'medium': '⚠️ Cần xác minh thêm. Kiểm tra lịch sử giao dịch gần đây.',
+                'high': '🚨 KHẨN CẤP! Tạm thời chặn và liên hệ ngay với khách hàng.'
+            };
+            return recommendations[riskLevel] || 'Không có đề xuất';
+        }
+
+        /**
+         * Hiển thị loading indicator
+         */
+        function showLoading() {
+            document.getElementById('resultSection').style.display = 'none';
+            document.getElementById('waitingSection').style.display = 'block';
+        }
+
+        /**
+         * Ẩn loading indicator
+         */
+        function hideLoading() {
+            document.getElementById('waitingSection').style.display = 'none';
+            document.getElementById('resultSection').style.display = 'block';
+        }
+
+        // ==================================================
+        // PHẦN 13.5: HÀM XỬ LÝ PHÂN TÍCH HÀNG LOẠT (ĐÃ SỬA)
+        // ==================================================
+        
+        /**
+         * Xử lý file batch chính - PHIÊN BẢN ĐÃ SỬA
+         */
+        async function processBatchFile() {
+            const fileInput = document.getElementById('batchFile');
+            
+            console.log('🔄 Bắt đầu xử lý batch file...');
+            
+            if (fileInput.files.length > 0) {
+                const file = fileInput.files[0];
+                console.log('📁 File được chọn:', file.name, 'Size:', file.size, 'bytes');
+                
+                try {
+                    await processCSVFileUpload(file);
+                } catch (error) {
+                    console.error('❌ Lỗi xử lý file:', error);
+                    showErrorResult(error.message);
+                }
+            } else {
+                const errorMsg = 'Vui lòng chọn file CSV trước khi phân tích';
+                alert(errorMsg);
+                console.log('❌ ' + errorMsg);
+            }
+        }
+
+        /**
+         * Xử lý upload CSV file - PHIÊN BẢN ĐÃ SỬA
+         */
+        async function processCSVFileUpload(file) {
+            console.log('📁 Bắt đầu xử lý file CSV:', file.name);
+            
+            try {
+                // Kiểm tra file trước khi upload
+                await validateCSVFile(file);
+                showBatchLoading();
+
+                const formData = new FormData();
+                formData.append('file', file);
+
+                // Gọi API upload CSV
+                const response = await fetch('/upload_csv', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+                console.log('📊 Kết quả từ server:', result);
+                
+                hideBatchLoading();
+                
+                if (result.status === 'success') {
+                    displayBatchResults(
+                        result.results, 
+                        [], 
+                        result.processing_summary, 
+                        result.file_structure
+                    );
+                    
+                    showToast(
+                        `✅ Đã xử lý ${result.processing_summary.successful_rows} giao dịch từ file ${result.processing_summary.filename}`, 
+                        'success'
+                    );
+                } else {
+                    let errorMessage = result.error || 'Lỗi không xác định khi xử lý file CSV';
+                    
+                    if (result.detected_columns) {
+                        errorMessage += `<br><small>Columns detected: ${result.detected_columns.join(', ')}</small>`;
+                    }
+                    if (result.suggestion) {
+                        errorMessage += `<br><small>${result.suggestion}</small>`;
+                    }
+                    
+                    throw new Error(errorMessage);
+                }
+
+            } catch (error) {
+                hideBatchLoading();
+                console.error('❌ Lỗi upload CSV:', error);
+                
+                showErrorResult(`Lỗi xử lý file: ${error.message}`);
+            }
+        }
+
+        /**
+         * Parse CSV text thành transactions
+         */
+        function parseCSV(csvText) {
+            const lines = csvText.split('\n').filter(line => line.trim());
+            if (lines.length < 2) {
+                throw new Error('File CSV không có dữ liệu');
+            }
+
+            const headers = lines[0].split(',').map(h => h.trim());
+            const transactions = [];
+
+            // Tìm tất cả các cột V1 đến V30
+            const featureColumns = [];
+            for (let i = 1; i <= 30; i++) {
+                const colName = `V${i}`;
+                const colIndex = headers.findIndex(h => h === colName);
+                if (colIndex !== -1) {
+                    featureColumns.push({ name: colName, index: colIndex });
+                }
+            }
+
+            if (featureColumns.length < 28) { // Cho phép thiếu một vài cột
+                throw new Error(`Không đủ cột features. Cần V1-V30, tìm thấy: ${featureColumns.map(f => f.name).join(', ')}`);
+            }
+
+            // Tìm cột amount
+            let amountIndex = -1;
+            const amountHeaders = ['Amount', 'amount', 'AMOUNT'];
+            for (const header of amountHeaders) {
+                amountIndex = headers.findIndex(h => h === header);
+                if (amountIndex !== -1) break;
+            }
+
+            // Xử lý dữ liệu
+            for (let i = 1; i < lines.length; i++) {
+                const values = lines[i].split(',').map(v => v.trim());
+                
+                if (values.length >= Math.max(...featureColumns.map(f => f.index))) {
+                    const features = [];
+                    
+                    // Lấy features theo đúng thứ tự V1-V30
+                    for (let j = 1; j <= 30; j++) {
+                        const col = featureColumns.find(f => f.name === `V${j}`);
+                        if (col && col.index < values.length) {
+                            const value = parseFloat(values[col.index]);
+                            features.push(isNaN(value) ? 0.0 : value);
+                        } else {
+                            features.push(0.0); // Điền 0 cho cột thiếu
+                        }
+                    }
+
+                    // Lấy amount
+                    let amount = 0;
+                    if (amountIndex !== -1 && amountIndex < values.length) {
+                        amount = parseFloat(values[amountIndex]) || 0;
+                    }
+
+                    transactions.push({
+                        features: features,
+                        amount: amount,
+                        merchant: `Transaction_${i}`,
+                        id: i
+                    });
+                }
+            }
+
+            if (transactions.length === 0) {
+                throw new Error('Không có dòng dữ liệu hợp lệ nào trong file CSV');
+            }
+
+            return transactions;
+        }
+
+        /**
+         * Tạo dữ liệu mẫu
+         */
+        function generateSampleData(count) {
+            const transactions = [];
+            for (let i = 1; i <= count; i++) {
+                const features = Array.from({length: 30}, () => 
+                    (Math.random() * 4 - 2).toFixed(3)
+                ).map(Number);
+                
+                transactions.push({
+                    features: features,
+                    amount: (Math.random() * 1000).toFixed(2),
+                    merchant: `Sample Merchant ${i}`,
+                    id: i
+                });
+            }
+            return transactions;
+        }
+
+        /**
+         * Phân tích batch manual inputs
+         */
+        async function analyzeBatchManual() {
+            const container = document.getElementById('batchInputs');
+            const inputs = container.querySelectorAll('.batch-transaction');
+            
+            if (inputs.length === 0) {
+                alert('Vui lòng thêm ít nhất một giao dịch');
+                return;
+            }
+
+            showBatchLoading();
+
+            try {
+                const transactions = [];
+                
+                inputs.forEach((input, index) => {
+                    const featureInput = input.querySelector('.feature-input');
+                    const amountInput = input.querySelector('.amount-input');
+                    const merchantInput = input.querySelector('.merchant-input');
+                    
+                    if (featureInput && featureInput.value) {
+                        const features = featureInput.value.split(',').map(x => parseFloat(x.trim()));
+                        if (features.length === 30) {
+                            transactions.push({
+                                features: features,
+                                amount: amountInput ? parseFloat(amountInput.value) || 0 : 0,
+                                merchant: merchantInput ? merchantInput.value : `Manual ${index + 1}`,
+                                id: index + 1
+                            });
+                        }
+                    }
+                });
+
+                if (transactions.length === 0) {
+                    throw new Error('Không có dữ liệu hợp lệ để phân tích');
+                }
+
+                const response = await fetch('/batch_analyze', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ transactions: transactions })
+                });
+
+                const result = await response.json();
+                hideBatchLoading();
+                
+                if (result.status === 'success') {
+                    displayBatchResults(result.results, transactions);
+                } else {
+                    throw new Error(result.error || 'Lỗi khi phân tích');
+                }
+
+            } catch (error) {
+                hideBatchLoading();
+                alert('Lỗi: ' + error.message);
+            }
+        }
+
+        /**
+         * Kiểm tra file CSV trước khi upload
+         */
+        async function validateCSVFile(file) {
+            return new Promise((resolve, reject) => {
+                if (!file) {
+                    reject('Không có file được chọn');
+                    return;
+                }
+                
+                if (!file.name.toLowerCase().endsWith('.csv')) {
+                    reject('File phải có định dạng .csv');
+                    return;
+                }
+                
+                if (file.size === 0) {
+                    reject('File không có nội dung');
+                    return;
+                }
+                
+                if (file.size > 10 * 1024 * 1024) { // 10MB
+                    reject('File quá lớn (tối đa 10MB)');
+                    return;
+                }
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const content = e.target.result;
+                    const lines = content.split('\n').filter(line => line.trim());
+                    
+                    if (lines.length < 2) {
+                        reject('File phải có ít nhất 1 dòng dữ liệu (sau header)');
+                        return;
+                    }
+                    
+                    const headers = lines[0].split(',').map(h => h.trim());
+                    const hasVColumns = headers.some(h => h.toLowerCase().startsWith('v'));
+                    
+                    if (!hasVColumns) {
+                        reject('File cần có các cột V1, V2, V3,... (features)');
+                        return;
+                    }
+                    
+                    resolve(true);
+                };
+                
+                reader.onerror = () => reject('Lỗi đọc file');
+                reader.readAsText(file);
+            });
+        }
+
+        /**
+         * Hiển thị lỗi chi tiết - THÊM MỚI
+         */
+        function showErrorResult(errorMessage) {
+            const resultsContainer = document.getElementById('batchResults');
+            resultsContainer.innerHTML = `
+                <div class="card">
+                    <div class="card-header bg-danger text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-exclamation-triangle me-2"></i> 
+                            Lỗi Xử Lý File
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <div class="alert alert-danger">
+                            <h6><i class="fas fa-times-circle me-2"></i> Không thể xử lý file CSV</h6>
+                            <p class="mb-2">${errorMessage}</p>
+                            <small class="text-muted">
+                                Vui lòng kiểm tra:
+                                <ul>
+                                    <li>File có đúng định dạng CSV không?</li>
+                                    <li>Có các cột V1, V2, V3,... không?</li>
+                                    <li>Dữ liệu có bị lỗi encoding không?</li>
+                                </ul>
+                                <a href="#" onclick="showCSVGuide()">Xem hướng dẫn định dạng</a>
+                            </small>
+                        </div>
+                        <button class="btn btn-outline-primary" onclick="analyzeAnotherFile()">
+                            <i class="fas fa-redo me-2"></i> Thử File Khác
+                        </button>
+                        <button class="btn btn-outline-success ms-2" onclick="downloadFixedSampleCSV()">
+                            <i class="fas fa-download me-2"></i> Tải File Mẫu Mới
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==================================================
+        // PHẦN 13.6: HÀM HIỂN THỊ KẾT QUẢ HÀNG LOẠT - PHIÊN BẢN ĐÃ SỬA
+        // ==================================================
+        
+        /**
+         * Hiển thị kết quả phân tích hàng loạt - PHIÊN BẢN ĐÃ SỬA
+         */
+        function displayBatchResults(results, transactions, processingSummary, fileStructure) {
+            const resultsContainer = document.getElementById('batchResults');
+            
+            let html = `
+                <div class="card">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-chart-bar me-2"></i> 
+                            Kết Quả Phân Tích Hàng Loạt
+                            <span class="badge bg-light text-dark ms-2">${results.length} giao dịch</span>
+                        </h5>
+                    </div>
+                    <div class="card-body">
+            `;
+            
+            // ==================================================
+            // PHẦN 13.6.1: THÔNG TIN XỬ LÝ FILE
+            // ==================================================
+            if (processingSummary) {
+                html += `
+                    <div class="alert alert-info mb-4">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <strong>📁 File:</strong> ${processingSummary.filename}
+                            </div>
+                            <div class="col-md-3">
+                                <strong>📊 Tổng dòng:</strong> ${processingSummary.total_rows_processed}
+                            </div>
+                            <div class="col-md-3">
+                                <strong>✅ Thành công:</strong> ${processingSummary.successful_rows}
+                            </div>
+                            <div class="col-md-3">
+                                <strong>📈 Tỷ lệ:</strong> ${processingSummary.success_rate}
+                            </div>
+                        </div>
+                        ${processingSummary.error_rows > 0 ? 
+                            `<div class="mt-2 text-warning">
+                                <i class="fas fa-exclamation-triangle me-1"></i>
+                                Có ${processingSummary.error_rows} dòng lỗi đã được bỏ qua
+                            </div>` : ''
+                        }
+                    </div>
+                `;
+            }
+            
+            // ==================================================
+            // PHẦN 13.6.2: THÔNG TIN CẤU TRÚC FILE
+            // ==================================================
+            if (fileStructure) {
+                html += `
+                    <div class="alert alert-secondary mb-4">
+                        <h6><i class="fas fa-project-diagram me-2"></i> Cấu trúc file được nhận diện:</h6>
+                        <div class="row small">
+                            <div class="col-md-4">
+                                <strong>📈 Features:</strong> ${fileStructure.feature_columns.length} cột
+                            </div>
+                            <div class="col-md-4">
+                                <strong>💰 Amount:</strong> ${fileStructure.amount_column ? fileStructure.amount_column.name : 'Không tìm thấy'}
+                            </div>
+                            <div class="col-md-4">
+                                <strong>🏪 Merchant:</strong> ${fileStructure.merchant_column ? fileStructure.merchant_column.name : 'Không tìm thấy'}
+                            </div>
+                        </div>
+                        ${fileStructure.detected_columns ? 
+                            `<div class="mt-2">
+                                <strong>Các cột được phát hiện:</strong> ${fileStructure.detected_columns.slice(0, 8).join(', ')}${fileStructure.detected_columns.length > 8 ? '...' : ''}
+                            </div>` : ''
+                        }
+                    </div>
+                `;
+            }
+            
+            // ==================================================
+            // PHẦN 13.6.3: THỐNG KÊ TỔNG QUAN
+            // ==================================================
+            const fraudCount = results.filter(r => r.prediction === 1).length;
+            const safeCount = results.filter(r => r.prediction === 0).length;
+            const fraudPercentage = results.length > 0 ? (fraudCount / results.length * 100).toFixed(1) : 0;
+            
+            html += `
+                        <div class="row mb-4">
+                            <div class="col-md-3">
+                                <div class="card bg-primary text-white text-center">
+                                    <div class="card-body py-3">
+                                        <h4>${results.length}</h4>
+                                        <small>Tổng số</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-success text-white text-center">
+                                    <div class="card-body py-3">
+                                        <h4>${safeCount}</h4>
+                                        <small>An toàn</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-danger text-white text-center">
+                                    <div class="card-body py-3">
+                                        <h4>${fraudCount}</h4>
+                                        <small>Gian lận</small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="card bg-warning text-white text-center">
+                                    <div class="card-body py-3">
+                                        <h4>${fraudPercentage}%</h4>
+                                        <small>Tỷ lệ gian lận</small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+            `;
+            
+            // ==================================================
+            // PHẦN 13.6.4: PHÂN TÍCH MỨC ĐỘ RỦI RO
+            // ==================================================
+            const riskStats = {
+                low: results.filter(r => (r.risk_level || (r.probability > 0.7 ? 'high' : r.probability > 0.3 ? 'medium' : 'low')) === 'low').length,
+                medium: results.filter(r => (r.risk_level || (r.probability > 0.7 ? 'high' : r.probability > 0.3 ? 'medium' : 'low')) === 'medium').length,
+                high: results.filter(r => (r.risk_level || (r.probability > 0.7 ? 'high' : r.probability > 0.3 ? 'medium' : 'low')) === 'high').length
+            };
+            
+            html += `
+                        <div class="alert alert-light border mb-4">
+                            <h6 class="fw-bold mb-3"><i class="fas fa-chart-pie me-2"></i> Phân Phối Mức Độ Rủi Ro:</h6>
+                            <div class="row text-center">
+                                <div class="col-md-4">
+                                    <span class="badge bg-success fs-6 p-2 w-100">THẤP: ${riskStats.low}</span>
+                                </div>
+                                <div class="col-md-4">
+                                    <span class="badge bg-warning fs-6 p-2 w-100">TRUNG BÌNH: ${riskStats.medium}</span>
+                                </div>
+                                <div class="col-md-4">
+                                    <span class="badge bg-danger fs-6 p-2 w-100">CAO: ${riskStats.high}</span>
+                                </div>
+                            </div>
+                        </div>
+            `;
+            
+            // ==================================================
+            // PHẦN 13.6.5: BẢNG KẾT QUẢ CHI TIẾT
+            // ==================================================
+            html += `        
+                        <div class="table-responsive">
+                            <table class="table table-striped table-hover">
+                                <thead class="table-dark">
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Merchant</th>
+                                        <th>Số tiền</th>
+                                        <th>Kết quả</th>
+                                        <th>Xác suất</th>
+                                        <th>Mức độ rủi ro</th>
+                                        <th>Hành động</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+            `;
+            
+            // Sắp xếp kết quả theo mức độ rủi ro (cao -> thấp)
+            const sortedResults = [...results].sort((a, b) => {
+                const riskOrder = {high: 3, medium: 2, low: 1};
+                const riskA = riskOrder[a.risk_level || (a.probability > 0.7 ? 'high' : a.probability > 0.3 ? 'medium' : 'low')];
+                const riskB = riskOrder[b.risk_level || (b.probability > 0.7 ? 'high' : b.probability > 0.3 ? 'medium' : 'low')];
+                return riskB - riskA;
+            });
+            
+            sortedResults.forEach((result, index) => {
+                const riskLevel = result.risk_level || (result.probability > 0.7 ? 'high' : result.probability > 0.3 ? 'medium' : 'low');
+                const riskColor = riskLevel === 'high' ? 'danger' : riskLevel === 'medium' ? 'warning' : 'success';
+                const riskText = riskLevel === 'high' ? 'CAO' : riskLevel === 'medium' ? 'TRUNG BÌNH' : 'THẤP';
+                const riskIcon = riskLevel === 'high' ? '🚨' : riskLevel === 'medium' ? '⚠️' : '✅';
+                
+                html += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td>${result.merchant || `Giao dịch ${result.id}`}</td>
+                        <td>$${result.amount ? parseFloat(result.amount).toLocaleString() : '0'}</td>
+                        <td>
+                            ${result.prediction === 1 
+                                ? '<span class="badge bg-danger">🚨 GIAN LẬN</span>' 
+                                : '<span class="badge bg-success">✅ AN TOÀN</span>'}
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="progress flex-grow-1 me-2" style="height: 20px;">
+                                    <div class="progress-bar bg-${riskColor}" style="width: ${result.probability * 100}%">
+                                        ${(result.probability * 100).toFixed(1)}%
+                                    </div>
+                                </div>
+                                <small class="text-muted">${(result.probability * 100).toFixed(1)}%</small>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge bg-${riskColor}">${riskIcon} ${riskText}</span>
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <button class="btn btn-outline-info" onclick="showTransactionDetail(${result.id})" title="Chi tiết">
+                                    <i class="fas fa-info-circle"></i>
+                                </button>
+                                ${result.prediction === 1 ? 
+                                    `<button class="btn btn-outline-warning" onclick="flagTransaction(${result.id})" title="Đánh dấu">
+                                        <i class="fas fa-flag"></i>
+                                    </button>` : ''
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <!-- ================================================== -->
+                        <!-- PHẦN 13.6.6: NÚT HÀNH ĐỘNG -->
+                        <!-- ================================================== -->
+                        <div class="mt-4">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <button class="btn btn-outline-primary w-100" onclick="exportBatchResults()">
+                                        <i class="fas fa-download me-2"></i> Export Kết Quả CSV
+                                    </button>
+                                </div>
+                                <div class="col-md-6">
+                                    <button class="btn btn-outline-secondary w-100" onclick="analyzeAnotherFile()">
+                                        <i class="fas fa-redo me-2"></i> Phân Tích File Khác
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            resultsContainer.innerHTML = html;
+            
+            // ==================================================
+            // PHẦN 13.6.7: DEBUG VÀ LOGGING
+            // ==================================================
+            console.log('📊 Batch Results Summary:', {
+                total: results.length,
+                fraud: fraudCount,
+                safe: safeCount,
+                fraudRate: fraudPercentage + '%',
+                riskDistribution: riskStats
+            });
+        }
+
+        // ==================================================
+        // PHẦN 13.7: HÀM HỖ TRỢ GIAO DIỆN BATCH
+        // ==================================================
+        
+        /**
+         * Thêm giao dịch mới vào batch input
+         */
+        function addBatchTransaction() {
+            const container = document.getElementById('batchInputs');
+            const index = container.children.length + 1;
+            
+            const transactionHTML = `
+                <div class="card mb-3 batch-transaction">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="mb-0 fw-bold">📊 Giao Dịch ${index}</h6>
+                            <button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('.batch-transaction').remove()">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Số tiền ($)</label>
+                                <input type="number" class="form-control amount-input" placeholder="Số tiền" value="${(Math.random() * 1000).toFixed(2)}" step="0.01">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-semibold">Merchant</label>
+                                <input type="text" class="form-control merchant-input" placeholder="Tên merchant" value="Merchant ${index}">
+                            </div>
+                            <div class="col-md-12">
+                                <label class="form-label small fw-semibold">30 Features (cách nhau bằng dấu phẩy)</label>
+                                <textarea class="form-control feature-input" rows="2" placeholder="Nhập 30 giá trị cách nhau bằng dấu phẩy...">0.1,-1.2,0.8,1.5,-0.3,0.7,-1.8,0.9,-0.5,1.2,0.3,-0.8,1.1,-0.2,0.6,-1.5,0.4,-0.9,1.3,-0.1,0.5,-1.1,0.8,-0.4,1.4,0.2,-0.7,0.9,-0.3,1.0</textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            container.innerHTML += transactionHTML;
+        }
+
+        // ==================================================
+        // PHẦN 13.8: HÀM QUẢN LÝ GIAO DỊCH
+        // ==================================================
+        
+        /**
+         * Hiển thị chi tiết giao dịch
+         */
+        function showTransactionDetail(transactionId) {
+            alert(`Chi tiết giao dịch #${transactionId}\n\nTính năng này đang được phát triển.`);
+        }
+
+        /**
+         * Đánh dấu giao dịch gian lận
+         */
+        function flagTransaction(transactionId) {
+            if (confirm(`Bạn có chắc muốn đánh dấu giao dịch #${transactionId} là gian lận?`)) {
+                showToast(`Đã đánh dấu giao dịch #${transactionId}`, 'success');
+            }
+        }
+
+        /**
+         * Export kết quả batch ra CSV
+         */
+        function exportBatchResults() {
+            showToast('Tính năng export CSV đang được phát triển', 'info');
+        }
+
+        // ==================================================
+        // PHẦN 13.9: HÀM HỖ TRỢ CSV & FILE
+        // ==================================================
+        
+        /**
+         * Hiển thị modal hướng dẫn CSV
+         */
+        function showCSVGuide() {
+            const modal = new bootstrap.Modal(document.getElementById('csvGuideModal'));
+            modal.show();
+        }
+
+        /**
+         * Tải file CSV mẫu
+         */
+        function downloadSampleCSV() {
+            // Dữ liệu mẫu đơn giản hơn, dễ phân tích
+            const sampleData = `V1,V2,V3,V4,V5,V6,V7,V8,V9,V10,V11,V12,V13,V14,V15,V16,V17,V18,V19,V20,V21,V22,V23,V24,V25,V26,V27,V28,V29,V30,Amount,Merchant
+1.23,-0.45,0.67,-1.89,2.34,-0.56,0.78,-1.23,0.91,-0.34,1.45,-0.67,0.89,-1.45,2.67,-0.78,0.56,-1.67,1.23,-0.89,0.34,-1.23,1.67,-0.34,0.45,-1.56,1.89,-0.23,0.67,-1.34,150.50,Store_A
+-0.89,1.34,-0.23,2.67,-1.56,0.89,-0.67,1.23,-0.45,2.34,-1.89,0.67,-0.34,1.45,-0.78,2.67,-1.23,0.91,-0.56,1.67,-0.89,2.34,-1.45,0.78,-0.67,1.89,-0.34,2.23,-1.67,0.45,75.25,Store_B`;
+
+            const BOM = '\uFEFF'; // Thêm BOM cho UTF-8
+            const blob = new Blob([BOM + sampleData], { 
+                type: 'text/csv; charset=utf-8' 
+            });
+            
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'fraud_sample_data_fixed.csv';
+            a.style.display = 'none';
+            
+            document.body.appendChild(a);
+            a.click();
+            
+            setTimeout(() => {
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+            }, 100);
+            
+            showToast('✅ Đã tải file mẫu mới (đã sửa lỗi)!', 'success');
+        }
+
+        /**
+         * Tải file mẫu đã sửa lỗi - THÊM MỚI
+         */
+        function downloadFixedSampleCSV() {
+            downloadSampleCSV(); // Gọi hàm đã sửa ở trên
+        }
+
+        /**
+         * Reset form để phân tích file khác
+         */
+        function analyzeAnotherFile() {
+            document.getElementById('batchFile').value = '';
+            document.getElementById('batchResults').innerHTML = `
+                <div class="card">
+                    <div class="card-body text-center text-muted py-5">
+                        <i class="fas fa-file-csv fa-3x mb-3"></i>
+                        <h5>Chưa có kết quả phân tích</h5>
+                        <p>Upload file CSV để xem kết quả</p>
+                    </div>
+                </div>
+            `;
+        }
+
+        // ==================================================
+        // PHẦN 13.9.3: HÀM HIỂN THỊ THÔNG BÁO TOAST - THÊM MỚI
+        // ==================================================
+        
+        /**
+         * Hiển thị thông báo toast
+         */
+        function showToast(message, type = 'info') {
+            // Tạo toast container nếu chưa có
+            let toastContainer = document.getElementById('toastContainer');
+            if (!toastContainer) {
+                toastContainer = document.createElement('div');
+                toastContainer.id = 'toastContainer';
+                toastContainer.className = 'toast-container position-fixed top-0 end-0 p-3';
+                toastContainer.style.zIndex = '9999';
+                document.body.appendChild(toastContainer);
+            }
+            
+            const icons = {
+                success: 'check-circle',
+                error: 'exclamation-triangle',
+                warning: 'exclamation-circle',
+                info: 'info-circle'
+            };
+            
+            const bgColors = {
+                success: 'success',
+                error: 'danger', 
+                warning: 'warning',
+                info: 'info'
+            };
+            
+            // Tạo toast element
+            const toastId = 'toast-' + Date.now();
+            const toastHTML = `
+                <div id="${toastId}" class="toast align-items-center text-bg-${bgColors[type]} border-0" role="alert">
+                    <div class="d-flex">
+                        <div class="toast-body d-flex align-items-center">
+                            <i class="fas fa-${icons[type] || 'info-circle'} me-2"></i>
+                            ${message}
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+                    </div>
+                </div>
+            `;
+            
+            toastContainer.insertAdjacentHTML('beforeend', toastHTML);
+            
+            // Hiển thị toast
+            const toastElement = document.getElementById(toastId);
+            const toast = new bootstrap.Toast(toastElement, {
+                autohide: true,
+                delay: 3000
+            });
+            
+            toast.show();
+            
+            // Tự động xóa sau khi ẩn
+            toastElement.addEventListener('hidden.bs.toast', () => {
+                toastElement.remove();
+            });
+        }
+
+        // ==================================================
+        // PHẦN 13.10: HÀM QUẢN LÝ LOADING BATCH
+        // ==================================================
+        
+        /**
+         * Hiển thị batch loading
+         */
+        function showBatchLoading() {
+            document.getElementById('batchResults').style.display = 'none';
+            document.getElementById('batchLoading').style.display = 'block';
+            document.getElementById('processBtn').disabled = true;
+        }
+
+        /**
+         * Ẩn batch loading
+         */
+        function hideBatchLoading() {
+            document.getElementById('batchResults').style.display = 'block';
+            document.getElementById('batchLoading').style.display = 'none';
+            document.getElementById('processBtn').disabled = false;
+        }
+
+        // ==================================================
+        // PHẦN 13.11: HÀM GIÁM SÁT THỜI GIAN THỰC
+        // ==================================================
+        
+        /**
+         * Bắt đầu giám sát thời gian thực
+         */
+        function startRealtimeMonitoring() {
+            let normal = 0, suspicious = 0, fraud = 0, total = 0;
+            
+            const interval = setInterval(() => {
+                total++;
+                const rand = Math.random();
+                
+                if (rand < 0.85) {
+                    normal++;
+                } else if (rand < 0.95) {
+                    suspicious++;
+                } else {
+                    fraud++;
+                }
+                
+                document.getElementById('normalCount').textContent = normal;
+                document.getElementById('suspiciousCount').textContent = suspicious;
+                document.getElementById('fraudCount').textContent = fraud;
+                document.getElementById('totalCount').textContent = total;
+                
+                if (total >= 100) {
+                    clearInterval(interval);
+                }
+            }, 500);
+        }
+
+        // ==================================================
+        // PHẦN 13.12: DASHBOARD & MONITORING FUNCTIONS 
+        // ==================================================
+        
+        // Biến toàn cục để theo dõi trạng thái làm mới
+        let isRefreshing = false;
+
+        /**
+         * Làm mới dashboard tổng quan
+         */
+        async function refreshDashboard() {
+            if (isRefreshing) return;
+            
+            isRefreshing = true;
+            const refreshBtn = event?.target?.closest('button');
+            
+            try {
+                // Hiệu ứng loading nếu có button
+                if (refreshBtn) {
+                    const originalHtml = refreshBtn.innerHTML;
+                    refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Đang làm mới...';
+                    refreshBtn.disabled = true;
+                }
+
+                // Giả lập delay để thấy hiệu ứng
+                await new Promise(resolve => setTimeout(resolve, 500));
+                
+                const response = await fetch('/api/dashboard_stats');
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    // Cập nhật số liệu
+                    document.getElementById('safeCount').textContent = data.safe_count || 0;
+                    document.getElementById('warningCount').textContent = data.warning_count || 0;
+                    document.getElementById('fraudCount').textContent = data.fraud_count || 0;
+                    
+                    showToast('✅ Dashboard đã được làm mới!', 'success');
+                } else {
+                    throw new Error(data.error || 'Lỗi không xác định');
+                }
+                
+            } catch (error) {
+                console.error('Lỗi cập nhật dashboard:', error);
+                // Dữ liệu mẫu nếu API lỗi
+                updateSampleDashboardData();
+                showToast('⚠️ Đang sử dụng dữ liệu mẫu', 'warning');
+            } finally {
+                // Khôi phục trạng thái nút
+                if (refreshBtn) {
+                    refreshBtn.innerHTML = '<i class="fas fa-sync-alt me-1"></i> Làm mới';
+                    refreshBtn.disabled = false;
+                }
+                isRefreshing = false;
+            }
+        }
+
+        /**
+         * Làm mới hệ thống giám sát với cảnh báo thực tế
+         */
+        async function refreshMonitoring() {
+            if (isRefreshing) return;
+            
+            isRefreshing = true;
+            const refreshBtn = event?.target?.closest('button');
+            
+            try {
+                // Hiệu ứng loading nếu có button
+                if (refreshBtn) {
+                    const originalHtml = refreshBtn.innerHTML;
+                    refreshBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-1"></i> Đang làm mới...';
+                    refreshBtn.disabled = true;
+                }
+
+                await new Promise(resolve => setTimeout(resolve, 500));
+                
+                const response = await fetch('/api/monitoring_stats');
+                
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    // Cập nhật từ API
+                    document.getElementById('totalAnalyzed').textContent = data.total_analyzed?.toLocaleString() || '0';
+                    document.getElementById('fraudRate').textContent = data.fraud_rate ? `${data.fraud_rate}%` : '0%';
+                    document.getElementById('todayAlerts').textContent = data.today_alerts || '0';
+                    document.getElementById('todayFraud').textContent = data.today_fraud || '0';
+                    
+                    showToast('✅ Hệ thống giám sát đã được làm mới!', 'success');
+                } else {
+                    throw new Error(data.error || 'Lỗi không xác định');
+                }
+                
+            } catch (error) {
+                console.error('Lỗi cập nhật monitoring:', error);
+                // Sử dụng dữ liệu từ history thực tế
+                updateRealAlertsFromHistory();
+                showToast('⚠️ Đang sử dụng dữ liệu thực tế', 'info');
+            } finally {
+                if (refreshBtn) {
+                    refreshBtn.innerHTML = '<i class="fas fa-sync-alt me-1"></i> Làm mới';
+                    refreshBtn.disabled = false;
+                }
+                isRefreshing = false;
+            }
+        }
+
+        /**
+         * Cập nhật cảnh báo từ lịch sử phân tích thực tế
+         */
+        function updateRealAlertsFromHistory() {
+            const recentAlertsContainer = document.getElementById('recentAlerts');
+            const noAlertsMessage = document.getElementById('noAlertsMessage');
+            
+            // Lấy 5 giao dịch gần nhất từ analysisHistory
+            const recentTransactions = analysisHistory.slice(-5).reverse();
+            
+            if (recentTransactions.length === 0) {
+                noAlertsMessage.style.display = 'block';
+                recentAlertsContainer.innerHTML = '<div class="text-center text-muted py-3" id="noAlertsMessage"><i class="fas fa-bell-slash fa-lg mb-2"></i><p class="small mb-0">Chưa có cảnh báo nào</p></div>';
+                document.getElementById('todayAlerts').textContent = '0';
+                document.getElementById('todayFraud').textContent = '0';
+                document.getElementById('totalAnalyzed').textContent = '0';
+                document.getElementById('fraudRate').textContent = '0%';
+                return;
+            }
+            
+            // Ẩn message không có cảnh báo
+            noAlertsMessage.style.display = 'none';
+            
+            // Tạo HTML cho các cảnh báo
+            let alertsHTML = '';
+            let todayAlertCount = 0;
+            let todayFraudCount = 0;
+            const today = new Date().toDateString();
+            
+            recentTransactions.forEach((transaction, index) => {
+                const isToday = new Date(transaction.timestamp).toDateString() === today;
+                const isFraud = transaction.prediction === 1;
+                const isHighRisk = transaction.risk_level === 'high';
+                
+                if (isToday) {
+                    todayAlertCount++;
+                    if (isFraud) todayFraudCount++;
+                }
+                
+                const alertType = isFraud ? 'danger' : (isHighRisk ? 'warning' : 'info');
+                const alertIcon = isFraud ? '🚨' : (isHighRisk ? '⚠️' : 'ℹ️');
+                const alertText = isFraud ? 'GIAN LẬN' : (isHighRisk ? 'CẢNH BÁO' : 'THÔNG TIN');
+                const amount = transaction.amount ? `$${transaction.amount.toLocaleString()}` : 'Không xác định';
+                const probability = (transaction.probability * 100).toFixed(1);
+                
+                alertsHTML += `
+                    <div class="alert alert-${alertType} py-2 mb-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <small>${alertIcon} <span class="fw-bold">${formatRelativeTime(new Date(transaction.timestamp))}</span>: ${amount} (${probability}%)</small>
+                                <br>
+                                <small class="text-muted">ID: ${transaction.id || 'N/A'} | Risk: ${transaction.risk_level?.toUpperCase() || 'UNKNOWN'}</small>
+                            </div>
+                            <span class="badge bg-${alertType}">${alertText}</span>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            recentAlertsContainer.innerHTML = alertsHTML;
+            
+            // Cập nhật thống kê
+            document.getElementById('todayAlerts').textContent = todayAlertCount;
+            document.getElementById('todayFraud').textContent = todayFraudCount;
+            document.getElementById('totalAnalyzed').textContent = analysisHistory.length.toLocaleString();
+            
+            // Tính tỷ lệ gian lận
+            const fraudCount = analysisHistory.filter(t => t.prediction === 1).length;
+            const fraudRate = analysisHistory.length > 0 ? ((fraudCount / analysisHistory.length) * 100).toFixed(1) : 0;
+            document.getElementById('fraudRate').textContent = `${fraudRate}%`;
+        }
+
+        /**
+         * Cập nhật dữ liệu mẫu cho dashboard
+         */
+        function updateSampleDashboardData() {
+            // Dữ liệu mẫu cho demo
+            document.getElementById('safeCount').textContent = '856';
+            document.getElementById('warningCount').textContent = '124';
+            document.getElementById('fraudCount').textContent = '23';
+        }
+
+        /**
+         * Cập nhật dữ liệu mẫu cho monitoring
+         */
+        function updateSampleMonitoringData() {
+            // Tạo dữ liệu mẫu từ analysisHistory nếu có
+            if (analysisHistory.length > 0) {
+                updateRealAlertsFromHistory();
+            } else {
+                document.getElementById('totalAnalyzed').textContent = '1,247';
+                document.getElementById('fraudRate').textContent = '2.3%';
+                document.getElementById('todayAlerts').textContent = '12';
+                document.getElementById('todayFraud').textContent = '3';
+                
+                // Tạo cảnh báo mẫu
+                const recentAlertsContainer = document.getElementById('recentAlerts');
+                recentAlertsContainer.innerHTML = `
+                    <div class="alert alert-warning py-2 mb-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small>⚠️ <span class="fw-bold">2 phút trước</span>: $1,250.00 (72.5%)</small>
+                            <span class="badge bg-warning">CẢNH BÁO</span>
+                        </div>
+                    </div>
+                    <div class="alert alert-danger py-2">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small>🚨 <span class="fw-bold">5 phút trước</span>: $750.00 (89.2%)</small>
+                            <span class="badge bg-danger">GIAN LẬN</span>
+                        </div>
+                    </div>
+                `;
+                document.getElementById('noAlertsMessage').style.display = 'none';
+            }
+        }
+
+        /**
+         * Định dạng thời gian tương đối
+         */
+        function formatRelativeTime(date) {
+            if (!date) return 'không xác định';
+            
+            const now = new Date();
+            const diffMs = now - new Date(date);
+            const diffMins = Math.floor(diffMs / 60000);
+            const diffHours = Math.floor(diffMs / 3600000);
+            
+            if (diffMins < 1) return 'vài giây trước';
+            if (diffMins < 60) return `${diffMins} phút trước`;
+            if (diffHours < 24) return `${diffHours} giờ trước`;
+            return `${Math.floor(diffHours / 24)} ngày trước`;
+        }
+
+        /**
+         * Hiển thị/thông tin hệ thống - CHỈ MỞ RỘNG CARD HỆ THỐNG
+         */
+        function showSystemInfo() {
+            console.log('=== SHOW SYSTEM INFO ===');
+            
+            const existingInfo = document.getElementById('systemInfo');
+            const monitoringCard = document.getElementById('monitoringCard');
+            
+            if (existingInfo) {
+                console.log('🗑️ Xóa info cũ');
+                existingInfo.remove();
+                // Xóa class mở rộng
+                monitoringCard.classList.remove('has-system-info');
+                return;
+            }
+            
+            // THÊM CLASS MỞ RỘNG CHỈ CHO CARD HỆ THỐNG
+            monitoringCard.classList.add('has-system-info');
+            
+            // Tạo system info
+            const infoDiv = document.createElement('div');
+            infoDiv.id = 'systemInfo';
+            infoDiv.className = 'system-info-section';
+            
+            infoDiv.innerHTML = `
+                <div class="mt-4 pt-3 border-top">
+                    <div class="d-flex justify-content-between align-items-center mb-3">
+                        <h6 class="fw-bold mb-0"><i class="fas fa-microchip me-2 text-primary"></i>Thông Tin Hệ Thống</h6>
+                        <button class="btn btn-sm btn-outline-secondary" onclick="showSystemInfo()">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="row g-2 text-center">
+                        <div class="col-6 col-md-3 mb-2">
+                            <div class="border rounded p-2 bg-primary text-white">
+                                <i class="fas fa-brain mb-1"></i>
+                                <div class="fw-bold fs-6">Random Forest</div>
+                                <small>AI Model</small>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3 mb-2">
+                            <div class="border rounded p-2 bg-success text-white">
+                                <i class="fas fa-bullseye mb-1"></i>
+                                <div class="fw-bold fs-6">98.5%</div>
+                                <small>Độ chính xác</small>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3 mb-2">
+                            <div class="border rounded p-2 bg-warning text-white">
+                                <i class="fas fa-bolt mb-1"></i>
+                                <div class="fw-bold fs-6">0.15s</div>
+                                <small>Tốc độ xử lý</small>
+                            </div>
+                        </div>
+                        <div class="col-6 col-md-3 mb-2">
+                            <div class="border rounded p-2 bg-info text-white">
+                                <i class="fas fa-database mb-1"></i>
+                                <div class="fw-bold fs-6">284K</div>
+                                <small>Dữ liệu</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-3 text-center">
+                        <small class="text-muted">
+                            <i class="fas fa-shield-alt me-1"></i>
+                            Bảo mật AES-256 • 30 Features • Real-time Processing
+                        </small>
+                    </div>
+                </div>
+            `;
+            
+            monitoringCard.appendChild(infoDiv);
+            console.log('✅ Đã thêm system info thành công');
+            
+            // Scroll đến info
+            setTimeout(() => {
+                infoDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }, 100);
+        }
+
+        // ==================================================
+        // PHẦN 13.13: INITIALIZATION & MOBILE FIXES
+        // ==================================================
+        
+        /**
+         * Khởi tạo khi trang load
+         */
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('🚀 Ứng dụng Fraud Detection đã khởi tạo');
+            
+            // FIX MOBILE: Gọi hàm fix layout
+            setTimeout(() => {
+                fixMobileLayout();
+                updateSampleDashboardData();
+                updateSampleMonitoringData();
+                
+                // Tự động làm mới mỗi 30 giây
+                setInterval(() => {
+                    if (!isRefreshing) {
+                        refreshDashboard();
+                        refreshMonitoring();
+                    }
+                }, 30000);
+            }, 1000);
+            
+            // Tự động fix khi resize
+            window.addEventListener('resize', fixMobileLayout);
+            
+            // Toggle advanced mode
+            document.getElementById('advancedMode').addEventListener('change', function() {
+                document.getElementById('advancedInput').style.display = this.checked ? 'block' : 'none';
+            });
+            
+            // Thêm transaction batch mặc định
+            addBatchTransaction();
+        });
+
+        /**
+         * Fix layout issues trên mobile
+         */
+        function fixMobileLayout() {
+            const isMobile = window.innerWidth <= 768;
+            
+            if (isMobile) {
+                console.log('📱 Đang áp dụng fix cho mobile...');
+                
+                // Thêm class fix cho mobile
+                document.body.classList.add('mobile-view');
+                
+                // Fix chữ tràn trong headers
+                const headers = document.querySelectorAll('.navbar-brand, .display-4, .lead, .fw-bold');
+                headers.forEach(header => {
+                    header.classList.add('text-overflow-fix');
+                });
+                
+                // Fix text trong cards
+                const textElements = document.querySelectorAll('.glass-card .text-white, .glass-card h4, .glass-card h5, .glass-card h6');
+                textElements.forEach(element => {
+                    element.style.wordWrap = 'break-word';
+                    element.style.overflowWrap = 'break-word';
+                });
+                
+                // Đảm bảo container không bị tràn
+                const containers = document.querySelectorAll('.container, .glass-card');
+                containers.forEach(container => {
+                    container.style.overflowX = 'hidden';
+                });
+            } else {
+                document.body.classList.remove('mobile-view');
+            }
+        }
+
+    </script>
+</body>
+</html>

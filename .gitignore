@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+venv/
+.env
+*.pkl
+*.pickle
+*.model
+*.csv
+*.xlsx
+*.json
+.DS_Store
+Thumbs.db
+flask_session/

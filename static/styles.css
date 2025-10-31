@@ -1,0 +1,43 @@
+/* styles.css */
+.main-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 2rem;
+    border-radius: 10px;
+    margin-bottom: 2rem;
+}
+
+.metric-card {
+    background: white;
+    border-radius: 10px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    border-left: 4px solid #667eea;
+}
+
+.risk-high {
+    border-left: 4px solid #e74c3c;
+    background: #ffeaea;
+}
+
+.risk-medium {
+    border-left: 4px solid #f39c12;
+    background: #fff4e6;
+}
+
+.risk-low {
+    border-left: 4px solid #27ae60;
+    background: #eafaf1;
+}
+
+.chat-bubble {
+    background: #f1f3f4;
+    padding: 1rem;
+    border-radius: 15px;
+    margin: 0.5rem 0;
+}
+
+.chat-bubble.ai {
+    background: #e3f2fd;
+    border-left: 4px solid #2196f3;
+}
